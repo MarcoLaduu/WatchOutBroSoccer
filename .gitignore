@@ -1,0 +1,6 @@
+node_modules
+.DS_Store
+*.log
+# skill di Claude Code: si reinstallano con il comando scritto in CLAUDE.md
+.agents
+.claude

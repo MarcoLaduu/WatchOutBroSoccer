@@ -1,0 +1,28 @@
+# WatchOut Bro Soccer
+
+Gioco di calcio 1 contro 1 a testoni, 2D cartoon, nel browser (PC e telefono). Privato, solo per gli amici.
+
+For any game-development task, load the `router` skill first and follow the skill it points to.
+(Skill: `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y`)
+
+## Struttura
+- `src/partita.js`: regole, fisica, tiri speciali e computer. Nessuna grafica, passo fisso 1/60 s, stato serializzabile, casualità con seme (serve per l'online).
+- `src/scena.js`: scena Phaser 4 che disegna lo stato. `src/disegni.js`: personaggi e campo su canvas. `src/suoni.js`: effetti sintetizzati.
+- `src/main.js`: menu, tastiera, touch, HUD. `src/torneo.js`: regole del torneo (10 iscritti, 4 turni, livello crescente, un ripescaggio). `test/simula.mjs`: simulazione di equilibrio (`npm test`).
+
+## Regole decise
+- Partita da 60 s, in parità golden gol. Comandi: sinistra, destra, salto, calcio, speciale.
+- Barra speciale: si carica col tempo e toccando la palla; premuto lo speciale, il calcio successivo lo lancia. Si para calciando al momento giusto.
+- 10 personaggi da WatchOut Bro Fighters (stesse caratterizzazioni, look, statistiche e frasi): Bro, Il Doc, Doc Lady, Sergente Argus, Socio Spritzu, Broddoris, Brodi J, Il Pavone, Mc, Ste. Esclusi Drrrrrrago, Piripinna e Ilary Head.
+- Facce: caricature di tre quarti con ombre dipinte, molto somiglianti alle foto degli amici, tre espressioni (normale, calcio, colpito), tutte fatte: `src/facce/<id>-{ok,calcio,stun}.webp`.
+
+## Online
+- `src/net.js`: sfida su invito con PeerJS e lockstep (dal picchiaduro WatchOut Bro Fighters). Si scambiano solo i tasti, quindi `partita.js` deve dare gli stessi numeri ovunque: niente `Math.random`, `Math.sin` o `Math.hypot` nelle regole.
+- `src/turn.js`: server TURN di Metered per reti diverse.
+- `test/online.mjs`: due copie della partita con rete simulata devono restare identiche.
+
+## Pubblicazione
+GitHub Pages, ramo main, cartella /docs. `npm run deploy` fa build, commit e push.
+
+## Prossimi passi
+1. Ranked con login e coppe (solo se richiesto).

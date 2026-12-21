@@ -1,0 +1,339 @@
+// Motore della partita: solo regole e fisica, nessuna grafica.
+// Lo stato S è un oggetto semplice (serializzabile) e il passo è fisso a 1/60 s:
+// serve a poter aggiungere l'online più avanti senza riscrivere nulla.
+
+export const CAMPO = { W: 1200, H: 600, T: 520, PL: 86, PH: 200 };
+export const STEP = 1 / 60;
+export const RB = 24;
+
+// Statistiche, look e frasi vengono da WatchOut Bro Fighters.
+export const AMICI = [
+  { id: "bro", nome: "Bro", tiro: "Meta!", desc: "Carica lenta che travolge tutto: servono due parate per fermarla.", vel: 1.04, salto: 0.96, pot: 1.06, col: "#1f3a7a", frase: "Oh Bro, terzo tempo?" },
+  { id: "doc", nome: "Il Doc", tiro: "Siringa", desc: "Chi la prende in pieno si addormenta per 2 secondi.", vel: 1.0, salto: 1.04, pot: 1.06, col: "#3f9d8a", frase: "Oggi è Venerdoc." },
+  { id: "doclady", nome: "Doc Lady", tiro: "Ctrl+Z", desc: "Se la parano, la palla torna indietro e riparte più veloce.", vel: 1.0, salto: 1.0, pot: 1.0, col: "#b3122e", frase: "Hai provato a spegnere e riaccendere?" },
+  { id: "argus", nome: "Sergente Argus", tiro: "Ordine del Sergente", desc: "Le sue urla spingono indietro chi difende.", vel: 1.0, salto: 0.96, pot: 1.12, col: "#5b6b3a", frase: "Me l'avevi fatta. Te l'ho ritornata." },
+  { id: "spritzu", nome: "Socio Spritzu", tiro: "Flash", desc: "Abbaglia tutti: la palla sparisce e riappare vicino alla porta.", vel: 1.0, salto: 1.0, pot: 1.06, col: "#2f4a54", frase: "Bella soc, alla prossima." },
+  { id: "broddoris", nome: "Broddoris", tiro: "Tre luci bianche", desc: "Solleva la palla come un bilanciere e la schianta in porta.", vel: 0.95, salto: 0.96, pot: 1.12, col: "#6a3a1e", frase: "Tre luci bianche. Nuovo record." },
+  { id: "brodij", nome: "Brodi J", tiro: "Ancora una!", desc: "La palla avanza a ripetizioni, come in palestra.", vel: 0.95, salto: 0.96, pot: 1.12, col: "#3a7bd5", frase: "Brodi brodi. Domani gambe." },
+  { id: "pavone", nome: "Il Pavone", tiro: "Ruota", desc: "Una coda enorme copre la visuale davanti alla porta.", vel: 1.0, salto: 1.04, pot: 1.05, col: "#2f8f8a", frase: "Grande davi!" },
+  { id: "mc", nome: "Mc", tiro: "Il re del calcetto", desc: "Tre tiri uno dopo l'altro: quello buono è l'ultimo, d'oro.", vel: 1.04, salto: 1.04, pot: 1.0, col: "#d9a51f", frase: "Mc, il re del calcetto." },
+  { id: "ste", nome: "Ste", tiro: "Sì fratello... NO.", desc: "La palla arriva piano piano, poi scatta di colpo.", vel: 1.08, salto: 1.04, pot: 1.09, col: "#1d4fa0", frase: "Sì fratello, sì." },
+];
+export const amico = id => AMICI.find(a => a.id === id);
+
+function caso(S) { // casuale con seme, uguale su ogni dispositivo
+  S.seme = (S.seme + 0x6D2B79F5) | 0;
+  let t = Math.imul(S.seme ^ (S.seme >>> 15), 1 | S.seme);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+// Solo operazioni esatte (niente sin o hypot): online i due dispositivi devono ottenere gli stessi numeri.
+const dist = (x, y) => Math.sqrt(x * x + y * y);
+const onda = t => { const f = t - Math.floor(t); return f < .5 ? 16 * f * (.5 - f) : -16 * (f - .5) * (1 - f); }; // quasi un seno, periodo 1
+const lim = (v, a, b) => v < a ? a : v > b ? b : v;
+
+export function nuovaPartita(a, b, durata = 60, seme = 1) {
+  const S = { t: 0, tempo: durata, golden: false, fase: 'via', ft: 1.6, gol: [0, 0], seme, p: [], b: null,
+              proj: [], piume: null, cut: null, vince: -1, fermo: 0, ev: [] };
+  [a, b].forEach((id, i) => S.p.push({ id, i, d: i ? -1 : 1, en: 0 }));
+  rimetti(S, 0);
+  return S;
+}
+
+function rimetti(S, verso) {
+  const { W, T } = CAMPO;
+  S.p.forEach((p, i) => Object.assign(p, { x: i ? W * .76 : W * .24, y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: 0, tocco: 0, terra: true }));
+  S.b = { x: W / 2, y: 190, vx: verso * 90, vy: 0, r: RB, rot: 0, sp: null, inv: false, ultimo: -1 };
+  S.proj = []; S.piume = null; S.fermo = 0;
+}
+
+export const bloccato = p => p.stun > 0 || p.sonno > 0;
+const piede = p => ({ x: p.x + p.d * 36, y: p.y - 26 });
+const ricarica = (p, q) => { p.en = Math.min(1, p.en + q); };
+
+// Avanza di un passo. inp[i] = { l, r, j, k, s }
+export function passo(S, inp) {
+  const { W, T, PL, PH } = CAMPO;
+  S.ev = []; S.t += STEP;
+  if (S.fase === 'fine') return;
+  if (S.fase === 'cut') {
+    S.ft -= STEP;
+    if (S.ft <= 0) { S.fase = 'gioco'; lancia(S, S.cut); S.cut = null; }
+    return;
+  }
+  if (S.fase === 'via') {
+    S.ft -= STEP;
+    if (S.ft <= 0) { S.fase = 'gioco'; S.ev.push({ e: 'fischio' }); }
+    return;
+  }
+  if (S.fase === 'gol') {
+    S.ft -= STEP;
+    if (S.ft <= 0) {
+      if (S.golden || S.tempo <= 0) return chiudi(S);
+      const v = S.ultimoGol === 0 ? 1 : -1;
+      rimetti(S, v); S.fase = 'via'; S.ft = .8; return;
+    }
+  }
+  const attivo = S.fase === 'gioco';
+  if (attivo && !S.golden) {
+    S.tempo -= STEP;
+    if (S.tempo <= 0) {
+      S.tempo = 0;
+      if (S.gol[0] !== S.gol[1]) return chiudi(S);
+      S.golden = true; S.ev.push({ e: 'golden' });
+    }
+  }
+
+  S.p.forEach((p, i) => muovi(S, p, inp[i] || {}, attivo));
+  // i due giocatori non si attraversano
+  const [a, b] = S.p, dx = b.x - a.x;
+  if (Math.abs(dx) < 74 && Math.abs(a.y - b.y) < 88) {
+    const s = (74 - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1);
+    a.x -= s; b.x += s;
+  }
+  S.p.forEach(p => { p.x = lim(p.x, 48, W - 48); });
+
+  muoviExtra(S);
+  if (S.fase === 'cut') return;
+  if (S.b.sp) passoSpeciale(S);
+  else for (let n = 0; n < 3; n++) { muoviPalla(S, STEP / 3); if (S.fase === 'cut') return; }
+
+  const B = S.b;
+  if (S.fase === 'gioco' && B.y > T - PH && (B.x < PL - 16 || B.x > W - PL + 16)) {
+    const chi = B.x < W / 2 ? 1 : 0;
+    S.gol[chi]++; S.ultimoGol = chi; S.fase = 'gol'; S.ft = 2.1;
+    S.ev.push({ e: 'gol', chi, x: B.x, y: B.y, sp: !!B.sp });
+    if (B.sp) { B.sp = null; B.vx *= .3; }
+    B.r = RB; B.inv = false; S.piume = null;
+    if (S.golden) S.ft = 1.6;
+  }
+}
+
+function chiudi(S) {
+  S.fase = 'fine'; S.vince = S.gol[0] > S.gol[1] ? 0 : 1; S.ev.push({ e: 'fine' });
+}
+
+function muovi(S, p, c, attivo) {
+  const { T } = CAMPO, A = amico(p.id);
+  for (const k of ['stun', 'sonno', 'k', 'kcd', 'arma', 'tocco']) p[k] = Math.max(0, p[k] - STEP);
+  if (attivo) ricarica(p, STEP / 15);
+  const ok = !bloccato(p);
+  const vai = ok ? (c.r ? 1 : 0) - (c.l ? 1 : 0) : 0;
+  p.vx += (vai * 345 * A.vel - p.vx) * (p.terra ? .25 : .14);
+  p.dir = vai;
+  if (ok && c.j && p.terra) { p.vy = -800 * A.salto; p.terra = false; S.ev.push({ e: 'salto', x: p.x, y: p.y }); }
+  if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = 4; p.k = 0; p.kcd = 0; c = { ...c, k: true }; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
+  if (ok && c.k && p.kcd <= 0) { p.k = .24; p.kcd = .34; p.colpito = p.spinto = false; S.ev.push({ e: 'calcio', i: p.i, x: p.x }); }
+  p.vy += 2150 * STEP;
+  p.kb *= .9;
+  p.x += (p.vx + p.kb) * STEP; p.y += p.vy * STEP;
+  if (p.y >= T) { p.y = T; p.vy = 0; p.terra = true; }
+  // calcio all'avversario: lo sposta
+  const o = S.p[1 - p.i], dd = (o.x - p.x) * p.d;
+  if (p.k > .06 && !p.spinto && dd > 0 && dd < 92 && Math.abs(o.y - p.y) < 70) {
+    p.spinto = true; o.kb = p.d * 480; S.ev.push({ e: 'spinta', x: o.x, y: o.y - 50 });
+  }
+}
+
+function muoviPalla(S, dt) {
+  const { W, T, PL, PH } = CAMPO, B = S.b;
+  B.vy += 1250 * dt;
+  B.x += B.vx * dt; B.y += B.vy * dt; B.rot += B.vx * dt / B.r;
+  if (B.y > T - B.r) {
+    B.y = T - B.r;
+    if (B.vy > 120) S.ev.push({ e: 'rimbalzo', f: B.vy });
+    B.vy = B.vy > 70 ? -B.vy * .74 : 0; B.vx *= .994;
+  }
+  if (B.y < B.r) { B.y = B.r; B.vy = Math.abs(B.vy) * .7; }
+  if (B.x < B.r) { B.x = B.r; B.vx = Math.abs(B.vx) * .75; }
+  if (B.x > W - B.r) { B.x = W - B.r; B.vx = -Math.abs(B.vx) * .75; }
+  // traverse
+  for (const [x0, x1, v] of [[0, PL, 1], [W - PL, W, -1]]) {
+    const cx = lim(B.x, x0, x1), cy = T - PH, ex = B.x - cx, ey = B.y - cy, d = dist(ex, ey) || .01, m = B.r + 8;
+    if (d < m) {
+      const nx = ex / d, ny = ey / d, vn = B.vx * nx + B.vy * ny;
+      B.x = cx + nx * m; B.y = cy + ny * m;
+      if (vn < 0) { B.vx -= 1.7 * vn * nx; B.vy -= 1.7 * vn * ny; if (vn < -120) S.ev.push({ e: 'palo', x: B.x, y: B.y }); }
+      if (ey < 0) B.vx += v * 45;
+    }
+  }
+  if (S.fase !== 'gioco') { B.vx *= .985; return; }
+
+  for (const p of S.p) {
+    const A = amico(p.id), f = piede(p);
+    if (p.k > .06 && !p.colpito && dist(B.x - f.x, B.y - f.y) < 62) {
+      p.colpito = true; p.tocco = .25; B.ultimo = p.i;
+      if (p.arma > 0) {
+        p.arma = 0; p.en = 0; S.fase = 'cut'; S.ft = .95; S.cut = p.i;
+        S.ev.push({ e: 'speciale', i: p.i }); return;
+      }
+      const av = p.dir * p.d; // avanti = tiro teso, indietro = pallonetto
+      B.vx = p.d * (790 * A.pot - (av < 0 ? 260 : 0)) + p.vx * .35;
+      B.vy = (av > 0 ? -250 : av < 0 ? -720 : -430) - (B.y < p.y - 60 ? -160 : 0) + p.vy * .2;
+      ricarica(p, .04);
+      S.ev.push({ e: 'tiro', x: B.x, y: B.y, f: A.pot });
+      continue;
+    }
+    for (const [cy, r] of [[-66, 46], [-22, 26]]) {
+      const ex = B.x - p.x, ey = B.y - (p.y + cy), d = dist(ex, ey) || .01, m = r + B.r;
+      if (d >= m) continue;
+      const nx = ex / d, ny = ey / d, vx = p.vx + p.kb, vn = (B.vx - vx) * nx + (B.vy - p.vy) * ny;
+      B.x = p.x + nx * m; B.y = p.y + cy + ny * m;
+      if (vn < 0) { B.vx -= 1.62 * vn * nx; B.vy -= 1.62 * vn * ny; }
+      if (cy < -50 && ny < -.5) B.vx += p.d * 26;
+      if (B.y > T - B.r) B.y = T - B.r;
+      if (!p.tocco) { p.tocco = .25; ricarica(p, .035); S.ev.push({ e: 'testa', x: B.x, y: B.y, f: Math.abs(vn) }); }
+      B.ultimo = p.i;
+    }
+  }
+  const v = dist(B.vx, B.vy); if (v > 1250) { B.vx *= 1250 / v; B.vy *= 1250 / v; }
+  B.x = lim(B.x, B.r, W - B.r);
+  // palla incastrata: la rimette in aria
+  S.fermo = v < 75 ? S.fermo + dt : 0;
+  if (S.fermo > 1.6) { S.fermo = 0; B.vy = -760; B.vx = (caso(S) - .5) * 160; S.ev.push({ e: 'testa', x: B.x, y: B.y, f: 300 }); }
+}
+
+// ---------- tiri speciali ----------
+const VSP = { bro: 430, doc: 820, doclady: 820, argus: 860, spritzu: 800, broddoris: 1180, brodij: 1650, pavone: 880, mc: 980, ste: 260 };
+
+function lancia(S, i) {
+  const { T } = CAMPO, p = S.p[i], B = S.b, id = p.id;
+  B.x = p.x + p.d * 62; B.y = lim(B.y, 90, T - 50); B.vx = B.vy = 0;
+  const alto = T - 60 - caso(S) * 95;
+  B.sp = { id, o: i, t: 0, v: VSP[id], ty: alto, x0: B.x, y0: B.y, vite: id === 'bro' ? 2 : 1, hc: 0, undo: 0, annullato: false };
+  const agg = o => S.proj.push({ o: i, t: 0, vx: 0, vy: 0, r: 24, ...o });
+  if (id === 'mc') { B.sp.ritardo = .75; [0, 1].forEach(n => agg({ k: 'colpo', x: B.x, y: T - 60 - n * 60, vx: p.d * 980, ritardo: n * .32, r: 18 })); }
+  if (id === 'bro') { B.r = 46; B.sp.ty = T - 46; }
+  if (id === 'argus') [0, 1, 2].forEach(n => agg({ k: 'onda', x: B.x, y: T - 80, vx: p.d * 900, ritardo: n * .2, r: 70 }));
+  if (id === 'pavone') S.piume = { t: 2.3, lato: 1 - i };
+  if (id === 'spritzu') B.sp.xr = p.d > 0 ? lim(CAMPO.W * .74, B.x + 90, 1040) : lim(CAMPO.W * .26, 160, B.x - 90);
+  S.ev.push({ e: 'lancio', i, x: B.x, y: B.y });
+}
+
+function finisciSp(S, vx, vy) {
+  const B = S.b; B.sp = null; B.r = RB; B.inv = false; B.vx = vx; B.vy = vy; S.piume = null;
+}
+
+function passoSpeciale(S) {
+  const { W, T } = CAMPO, B = S.b, s = B.sp, own = S.p[s.o], def = S.p[1 - s.o], d = own.d;
+  s.t += STEP; s.hc = Math.max(0, s.hc - STEP);
+  if (S.fase !== 'gioco') return;
+  if (s.undo > 0) { // Ctrl+Z: torna al punto di partenza
+    s.undo -= STEP; B.x += (s.x0 - B.x) * .14; B.y += (s.y0 - B.y) * .14; B.rot -= .5 * d; return;
+  }
+  if (s.ritardo > 0) { s.ritardo -= STEP; return; }
+  const segui = f => { B.y += (s.ty - B.y) * f; };
+  let v = s.v;
+  if (s.id === 'broddoris') {
+    if (s.t < .7) { B.x += (own.x - B.x) * .2; B.y += (Math.max(70, own.y - 190) - B.y) * .14; own.vx = 0; s.lung = Math.abs((d > 0 ? W - 40 : 40) - B.x); s.yy = B.y; return; }
+    const q = lim((s.t - .7) * v / s.lung, 0, 1); B.y = s.yy + (T - 60 - s.yy) * q;
+  } else if (s.id === 'brodij') {
+    const f = (s.t * 3.2) % 1; v = f < .34 ? s.v : 0;
+    if (f < .34) s.nuovo = true; else if (s.nuovo) { s.nuovo = false; s.ty = T - 45 - caso(S) * 130; S.ev.push({ e: 'beat', x: B.x, y: B.y }); }
+    segui(.2);
+  } else if (s.id === 'pavone') { s.ty = T - 105 + onda(s.t * 1.43) * 62; segui(.25); }
+  else if (s.id === 'ste') { // lenta e amichevole, poi il voltafaccia
+    if (s.t < .95) { s.ty = T - 60; v = 260; } else { if (!s.scatto) { s.scatto = true; s.ty = T - 50 - caso(S) * 110; S.ev.push({ e: 'scatto', x: B.x, y: B.y }); } v = 1500; }
+    segui(.1);
+  } else if (s.id === 'spritzu') {
+    if (!B.inv && !s.visto && s.t > .22) { B.inv = true; S.ev.push({ e: 'flash', x: B.x, y: B.y }); }
+    if (B.inv && (B.x - s.xr) * d >= 0) { B.inv = false; s.visto = true; B.y = s.ty; S.ev.push({ e: 'puf', x: B.x, y: B.y }); }
+    segui(.12);
+  } else segui(s.id === 'bro' ? .2 : .09);
+  B.x += d * v * STEP; B.rot += d * v * STEP / B.r;
+
+  const vicino = Math.min(dist(B.x - def.x, B.y - def.y + 66) - 46, dist(B.x - def.x, B.y - def.y + 22) - 26) - B.r;
+  const f = piede(def), alPiede = dist(B.x - f.x, B.y - f.y) - B.r;
+  if (!B.inv && s.hc <= 0) {
+    if (def.k > .04 && !bloccato(def) && (alPiede < 46 || vicino < 12)) return parata(S, def, d);
+    if (vicino < 0) {
+      s.hc = .5; S.ev.push({ e: 'botta', x: B.x, y: B.y });
+      def.kb = d * 520;
+      if (s.id === 'doc') def.sonno = 2; else def.stun = 1.1;
+      if (['bro', 'broddoris'].includes(s.id)) { def.kb = d * 900; s.v *= .85; }
+      else finisciSp(S, d * 520, -500); // carambola oltre il difensore stordito
+      return;
+    }
+  }
+  if (s.t > 6 || B.x < B.r - 5 || B.x > W - B.r + 5) { B.x = lim(B.x, RB, W - RB); finisciSp(S, -d * 200, -200); }
+}
+
+function parata(S, def, d) {
+  const B = S.b, s = B.sp;
+  def.colpito = true; ricarica(def, .2); s.hc = .35;
+  S.ev.push({ e: 'parata', x: B.x, y: B.y, i: def.i });
+  if (s.id === 'doc') def.sonno = 1;
+  if (s.id === 'doclady' && !s.annullato) { s.annullato = true; s.undo = .55; s.v *= 1.2; s.ty = CAMPO.T - 60 - caso(S) * 100; S.ev.push({ e: 'undo' }); return; }
+  if (s.id === 'bro' && --s.vite > 0) { B.x -= d * 70; def.kb = d * 420; return; }
+  finisciSp(S, -d * 760, -330); B.ultimo = def.i;
+}
+
+function muoviExtra(S) {
+  const { W } = CAMPO;
+  if (S.piume && (S.piume.t -= STEP) <= 0) S.piume = null;
+  S.proj = S.proj.filter(q => {
+    if (q.ritardo > 0) { q.ritardo -= STEP; return true; }
+    if (!q.t) S.ev.push({ e: q.k === 'colpo' ? 'cannone' : 'onda', x: q.x, y: q.y });
+    q.t += STEP; q.x += q.vx * STEP;
+    const v = S.p[1 - q.o], dx = Math.abs(q.x - v.x), cy = v.y - 55;
+    if (dx < 45 && Math.abs(q.y - cy) < q.r + 50 && !q.preso) {
+      q.preso = true; v.kb = Math.sign(q.vx) * (q.k === 'onda' ? 620 : 420);
+      if (q.k === 'colpo') { v.stun = Math.max(v.stun, .45); S.ev.push({ e: 'botta', x: q.x, y: q.y }); return false; }
+    }
+    return q.x > 20 && q.x < W - 20;
+  });
+}
+
+// ---------- computer ----------
+export const LIVELLI = {
+  facile:    { pigro: .62, errore: 90, para: .25, calcia: .45, salta: .5 },
+  normale:   { pigro: .86, errore: 45, para: .5,  calcia: .75, salta: .8 },
+  difficile: { pigro: 1,   errore: 12, para: .8,  calcia: 1,   salta: 1 },
+};
+// livello: 'facile' | 'normale' | 'difficile', oppure un numero da 0 a 2 per i valori intermedi
+const NOMI = Object.keys(LIVELLI), misti = {};
+function forza(l) {
+  if (LIVELLI[l]) return LIVELLI[l];
+  return misti[l] ??= (() => { const n = Math.min(1, l | 0), t = l - n, a = LIVELLI[NOMI[n]], b = LIVELLI[NOMI[n + 1]], o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * t; return o; })();
+}
+export function computer(S, i, m, livello) {
+  const L = forza(livello), { W, T } = CAMPO, p = S.p[i], B = S.b, d = p.d, c = {};
+  if (S.fase !== 'gioco') return c;
+  m.t = (m.t || 0) - 1;
+  if (m.t <= 0) { m.t = 10 + Math.random() * 10; m.err = (Math.random() - .5) * L.errore; m.attivo = Math.random() < L.pigro; m.kk = Math.random() < L.calcia; m.jj = Math.random() < L.salta; }
+  const s = B.sp;
+  if (s && s.o !== i) { // difesa dal tiro speciale
+    if (m.sp !== s.x0 + s.y0) { m.sp = s.x0 + s.y0; m.para = Math.random() < L.para; }
+    const lungo = (B.x - p.x) * d, casa = d > 0 ? 190 : W - 190;
+    if (S.piume && !m.para) return c;
+    if (Math.abs(p.x - casa) > 25 && lungo > 260) p.x < casa ? c.r = true : c.l = true;
+    if (B.inv) return c;
+    if (m.para && lungo > 0 && lungo < 135 + s.v * .05) { c.k = true; if (B.y < p.y - 105) c.j = true; }
+    return c;
+  }
+  const tp = .28, px = lim(B.x + B.vx * tp, 30, W - 30) + m.err, dx = (B.x - p.x) * d;
+  let meta;
+  if (dx < -8) { // palla alle spalle: rientra
+    meta = B.x - d * 95;
+    if (B.y > p.y - 110 && Math.abs(dx) < 110 && m.jj) c.j = true;
+  } else {
+    meta = px - d * 58;
+    const avanti = d > 0 ? meta : W - meta;
+    if (avanti > W * .72) meta = d > 0 ? W * .72 : W * .28;
+    if (B.y < 230 && B.vy < 0) meta -= d * 60;
+  }
+  if (m.attivo && Math.abs(meta - p.x) > 14) meta > p.x ? c.r = true : c.l = true;
+  if (dx > -20 && dx < 105 && B.y < p.y - 108 && B.y > p.y - 250 && B.vy > -150 && m.jj) c.j = true;
+  if (dx > -5 && dx < 100 && Math.abs(B.y - (p.y - 35)) < 72 && m.kk) c.k = true;
+  if (p.en >= 1 && dx > 0 && dx < 150 && B.y > p.y - 130 && m.kk) c.s = true;
+  if (p.arma > 0 && dx > -5 && dx < 100) c.k = true;
+  return c;
+}
+
+
+// Impronta dello stato, per accorgersi se online i due dispositivi divergono.
+export function impronta(S) {
+  let h = 2166136261; const mix = v => { h ^= Math.round(v * 1000) | 0; h = Math.imul(h, 16777619); };
+  for (const p of S.p) { mix(p.x); mix(p.y); mix(p.en); mix(p.stun); } mix(S.b.x); mix(S.b.y); mix(S.b.vx); mix(S.tempo); mix(S.gol[0]); mix(S.gol[1]); mix(S.seme % 1e6);
+  return h >>> 0;
+}
