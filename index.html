@@ -23,8 +23,9 @@
     </div>
     <div id="avviso" role="status" hidden></div>
     <div id="cut" hidden><canvas width="420" height="420"></canvas><div><span></span><b></b></div></div>
+    <div id="vs" hidden><div class="v0"><canvas width="360" height="360"></canvas><b></b><span></span></div><div class="v1"><canvas width="360" height="360"></canvas><b></b><span></span></div><strong>VS</strong><p></p></div>
     <div id="opzioni" role="dialog" aria-labelledby="o-titolo" hidden><h2 id="o-titolo">Opzioni</h2>
-      <div class="btn-opz"><button id="muto" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button></div>
+      <div class="btn-opz"><button id="muto" type="button" class="secondario"></button><button id="musica" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button></div>
       <div id="aiuto">
         <p class="solo-touch">Premi Speciale quando la barra è piena, poi Calcio per lanciarlo.</p>
         <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> tiro speciale, a barra piena</p>
@@ -49,12 +50,13 @@
     <div id="festa" aria-hidden="true"></div>
   </section>
   <section id="scelte">
+    <div id="fondo" aria-hidden="true"><i></i></div>
     <div id="barra"><button id="indietro" type="button" class="secondario">‹ Menu</button><h2 id="s-titolo">Partita veloce</h2><button id="via" type="button" class="primario">Gioca</button></div>
     <div id="sfida">
       <button type="button" id="scelta-io"><em>Tu</em><canvas width="300" height="300"></canvas><div><b></b><strong></strong><p></p><div class="barre"></div></div></button>
       <button type="button" id="scelta-lui"><em>Computer</em><canvas width="300" height="300"></canvas><div><b></b><strong></strong><p></p><div class="barre"></div></div></button>
     </div>
-    <h2 id="chi"></h2>
+    <div id="chi-riga"><h2 id="chi"></h2><button id="caso" type="button" class="secondario"><i aria-hidden="true">?</i> A caso</button></div>
     <div id="rosa" class="rosa"></div>
     <div id="avvio"><h2>Difficoltà</h2><div id="livelli" role="group" aria-label="Difficoltà"></div></div>
     <div id="scelta-campo"><h2>Scegli il campo</h2>

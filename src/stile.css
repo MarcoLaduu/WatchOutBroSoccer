@@ -94,7 +94,7 @@ kbd{font:800 14px Nunito,sans-serif;background:#fff;color:var(--ink);border-radi
 .pad.touch.gioca #tocchi{display:none}
 
 /* scelta dei giocatori */
-#scelte{max-width:1120px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));color:#fff}
+#scelte{max-width:calc(1120px * var(--z,1));margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));color:#fff}
 #barra{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:10px 16px 12px;background:var(--mare);box-shadow:0 6px 10px -6px rgba(0,0,0,.35)}
 #barra h2{flex:1;margin:0;text-align:center;font-size:clamp(20px,3cqw,32px)}
 #barra .secondario{min-height:48px;font-size:17px;color:var(--ink)}#via{color:var(--ink);font-size:24px;min-height:52px}
@@ -123,6 +123,41 @@ kbd{font:800 14px Nunito,sans-serif;background:#fff;color:var(--ink);border-radi
   #campi{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#campi span{font-size:13px}#campi button:last-child{grid-column:span 2;grid-template-rows:1fr auto}#campi button:last-child i{aspect-ratio:auto;height:100%}}
 /* telefono in orizzontale: poco spazio in altezza, schede dei giocatori compatte */
 @container app (max-height:500px){#barra{padding:6px 16px 8px;margin-bottom:12px}#sfida canvas{width:min(26%,110px)}#sfida p{display:none}#scelte h2{font-size:20px;margin:16px 0 8px}}
+/* scelta viva: sfondo nei colori dei due giocatori, facce che respirano e saltano, avversario a caso */
+#scelte{isolation:isolate}
+/* su monitor grandi la scelta si ingrandisce tutta insieme (--z da main.js); lo sfondo resta a misura di schermo */
+#scelte>:not(#fondo){zoom:var(--z,1)}
+#fondo{position:sticky;top:0;height:0;z-index:-1;pointer-events:none}
+#fondo i{position:absolute;top:0;left:calc(50% - 50cqw);width:100cqw;height:100cqh;overflow:hidden;background-color:var(--c1,var(--mare));transition:background-color .4s}
+#fondo i::after{content:'';position:absolute;inset:0 -30% 0 52%;transform:skewX(-14deg);background-color:var(--c2,var(--mare));border-left:8px solid var(--sole);transition:background-color .4s}
+#fondo i::before{content:'';position:absolute;inset:-60%;z-index:1;background:repeating-linear-gradient(104deg,rgba(255,255,255,.07) 0 34px,transparent 34px 68px),rgba(8,30,48,.5);animation:strisce 4s linear infinite}
+@keyframes strisce{to{transform:translate(66px,16.5px)}}
+.per-torneo #fondo i::after{display:none}
+#sfida canvas{animation:respira 2.6s ease-in-out infinite alternate}#scelta-lui canvas{animation-delay:-1.3s}
+@keyframes respira{from{translate:0 2%;rotate:-2deg}to{translate:0 -3%;rotate:2.5deg}}
+#sfida canvas.salta,.rosa canvas.salta{animation:salta .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes salta{from{scale:1.25 .72;translate:0 10%}}
+.rosa canvas{transition:rotate .15s,scale .15s}
+@media(hover:hover){.rosa button:hover canvas{rotate:-8deg;scale:1.1}}
+#chi-riga{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:24px 0 10px}#scelte #chi{margin:0}
+#caso{color:var(--ink);font-weight:800;padding:2px 16px 2px 8px;display:flex;align-items:center;gap:6px}#caso i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sole);border:2px solid var(--ink);font:400 20px var(--tit);font-style:normal}
+#caso[aria-busy=true] i{animation:gira .3s linear infinite}@keyframes gira{to{rotate:360deg}}
+@container app (max-height:500px){#chi-riga{margin:14px 0 8px}}
+
+/* presentazione VS prima della partita */
+#vs{position:absolute;inset:0;z-index:6;overflow:hidden;cursor:pointer;background:var(--sole);animation:scuoti .32s linear .34s,via .22s ease-in var(--fuori,1.6s) forwards}
+#vs>div{position:absolute;top:0;bottom:0;display:grid;align-content:center;justify-items:center;background:var(--c);color:#fff;text-align:center;animation:entra .36s cubic-bezier(.2,.9,.3,1.08) both}
+#vs .v0{left:0;right:45%;clip-path:polygon(0 0,100% 0,calc(100% - 11cqw) 100%,0 100%);padding-right:8cqw}
+#vs .v1{left:45%;right:0;clip-path:polygon(11cqw 0,100% 0,100% 100%,0 100%);padding-left:8cqw;animation-name:entra1}
+#vs canvas{width:21cqw;margin-bottom:-1cqw}#vs .v1 canvas{transform:scaleX(-1)}
+#vs b{font:400 4.6cqw var(--tit)}#vs span{font:400 2.4cqw var(--tit);color:var(--sole)}
+#vs b,#vs span,#vs strong,#vs p{-webkit-text-stroke:.9cqw var(--ink);paint-order:stroke fill}
+#vs strong{position:absolute;left:50%;top:40%;translate:-50% -50%;font:400 15cqw var(--tit);color:var(--sole);-webkit-text-stroke:1.7cqw var(--ink);rotate:-6deg;animation:botta .3s cubic-bezier(.3,1.8,.5,1) .3s both}
+#vs p{position:absolute;left:0;right:0;bottom:17%;margin:0;text-align:center;font:400 3.2cqw var(--tit);color:#fff;animation:pop .3s cubic-bezier(.3,1.8,.5,1) .55s both}
+@keyframes botta{from{scale:3.2;opacity:0}}
+@keyframes scuoti{20%{translate:1.2cqw -.6cqw}40%{translate:-1cqw .8cqw}60%{translate:.7cqw .4cqw}80%{translate:-.4cqw -.3cqw}}
+@keyframes via{to{opacity:0}}
+body:not(.gioca) #vs{display:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* torneo */
