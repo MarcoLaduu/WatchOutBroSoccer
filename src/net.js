@@ -6,7 +6,7 @@
 
 const PREFIX = 'wobs-';                          // per non scontrarsi con altri siti che usano PeerJS
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // niente 0/O e 1/I, che si confondono
-export const VERSIONE = 5;                       // cambiarla quando cambiano regole o messaggi
+export const VERSIONE = 6;                       // cambiarla quando cambiano regole o messaggi
 export const DELAY = 4;                          // ritardo di partenza dei tasti in fotogrammi (~67 ms); poi si adatta al ping
 
 import { TURN } from './turn.js';

@@ -9,6 +9,7 @@ export const RB = 24;
 export const REG = {
   tiro: 790,        // velocità del calcio
   via: .17,         // distanza dalla porta alla ripresa (1 = tutto il campo)
+  stacco: 170,      // velocità minima con cui la palla si stacca da chi la tocca di lato (sennò gli resta incollata davanti)
   respinta: .25,    // quanta velocità resta alla palla fermata col corpo (rimbalza sempre in avanti)
   dietro: .4,      // freno alla palla che scavalca chi difende
   carambola: 120,   // speciale preso in faccia: velocità con cui la palla prosegue
@@ -198,9 +199,13 @@ function muoviPalla(S, dt) {
     for (const [cy, r] of [[-66, 46], [-22, 26]]) {
       const ex = B.x - p.x, ey = B.y - (p.y + cy), d = dist(ex, ey) || .01, m = r + B.r;
       if (d >= m) continue;
-      const nx = ex / d, ny = ey / d, vx = p.vx + p.kb, vn = (B.vx - vx) * nx + (B.vy - p.vy) * ny;
-      B.x = p.x + nx * m; B.y = p.y + cy + ny * m;
-      if (vn < 0) { B.vx -= 1.62 * vn * nx; B.vy -= 1.62 * vn * ny; }
+      let nx = ex / d, ny = ey / d;
+      // palla a terra sotto il bordo della testa: la spinta verso il basso la schiaccerebbe sul prato e resterebbe
+      // più lenta di chi corre, incollata davanti a lui. La spingiamo solo in orizzontale, come fa il corpo.
+      if (ny > 0 && B.y >= T - B.r - 1) { nx = ex < 0 ? -1 : 1; ny = 0; B.x = p.x + nx * Math.sqrt(m * m - ey * ey); }
+      else { B.x = p.x + nx * m; B.y = p.y + cy + ny * m; }
+      const vx = p.vx + p.kb, vn = (B.vx - vx) * nx + (B.vy - p.vy) * ny;
+      if (vn < 0) { const via = Math.abs(nx) > .7 ? Math.max(-.62 * vn, REG.stacco) : -.62 * vn; B.vx += (via - vn) * nx; B.vy += (via - vn) * ny; }
       if (cy < -50 && ny < -.5) B.vx += p.d * 26;
       // il corpo para: di fronte la palla torna sempre in avanti, se scavalca rallenta
       if (B.vx * p.d < 60) { if (ex * p.d > -12) B.vx = p.d * Math.max(60, Math.abs(B.vx) * REG.respinta); else if (B.vx * p.d < 0) B.vx *= REG.dietro; }
