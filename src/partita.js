@@ -5,19 +5,29 @@
 export const CAMPO = { W: 1200, H: 600, T: 520, PL: 86, PH: 200 };
 export const STEP = 1 / 60;
 export const RB = 24;
+// Le manopole del ritmo, da ritoccare con `node test/simula.mjs` sotto mano.
+export const REG = {
+  tiro: 790,        // velocità del calcio
+  via: .17,         // distanza dalla porta alla ripresa (1 = tutto il campo)
+  respinta: .25,    // quanta velocità resta alla palla fermata col corpo (rimbalza sempre in avanti)
+  dietro: .4,      // freno alla palla che scavalca chi difende
+  carambola: 120,   // speciale preso in faccia: velocità con cui la palla prosegue
+  carica: 22,       // secondi per riempire la barra senza toccare palla
+  golden: 20,       // secondi di golden gol, poi perde chi ha la palla nella propria metà
+};
 
 // Statistiche, look e frasi vengono da WatchOut Bro Fighters.
 export const AMICI = [
   { id: "bro", nome: "Bro", tiro: "Meta!", desc: "Carica lenta che travolge tutto: servono due parate per fermarla.", vel: 1.04, salto: 0.96, pot: 1.06, col: "#1f3a7a", frase: "Oh Bro, terzo tempo?" },
   { id: "doc", nome: "Il Doc", tiro: "Siringa", desc: "Chi la prende in pieno si addormenta per 2 secondi.", vel: 1.0, salto: 1.04, pot: 1.06, col: "#3f9d8a", frase: "Oggi è Venerdoc." },
   { id: "doclady", nome: "Doc Lady", tiro: "Ctrl+Z", desc: "Se la parano, la palla torna indietro e riparte più veloce.", vel: 1.0, salto: 1.0, pot: 1.0, col: "#b3122e", frase: "Hai provato a spegnere e riaccendere?" },
-  { id: "argus", nome: "Sergente Argus", tiro: "Ordine del Sergente", desc: "Le sue urla spingono indietro chi difende.", vel: 1.0, salto: 0.96, pot: 1.12, col: "#5b6b3a", frase: "Me l'avevi fatta. Te l'ho ritornata." },
+  { id: "argus", nome: "Sergente Argus", tiro: "Ordine del Sergente", desc: "Le sue urla spingono indietro chi difende.", vel: 1.08, salto: 0.96, pot: 1.12, col: "#5b6b3a", frase: "Me l'avevi fatta. Te l'ho ritornata." },
   { id: "spritzu", nome: "Socio Spritzu", tiro: "Flash", desc: "Abbaglia tutti: la palla sparisce e riappare vicino alla porta.", vel: 1.0, salto: 1.0, pot: 1.06, col: "#2f4a54", frase: "Bella soc, alla prossima." },
-  { id: "broddoris", nome: "Broddoris", tiro: "Tre luci bianche", desc: "Solleva la palla come un bilanciere e la schianta in porta.", vel: 0.95, salto: 0.96, pot: 1.12, col: "#6a3a1e", frase: "Tre luci bianche. Nuovo record." },
+  { id: "broddoris", nome: "Broddoris", tiro: "Tre luci bianche", desc: "Solleva la palla come un bilanciere e la schianta in porta.", vel: 0.95, salto: 0.96, pot: 1.06, col: "#6a3a1e", frase: "Tre luci bianche. Nuovo record." },
   { id: "brodij", nome: "Brodi J", tiro: "Ancora una!", desc: "La palla avanza a ripetizioni, come in palestra.", vel: 0.95, salto: 0.96, pot: 1.12, col: "#3a7bd5", frase: "Brodi brodi. Domani gambe." },
-  { id: "pavone", nome: "Il Pavone", tiro: "Ruota", desc: "Una coda enorme copre la visuale davanti alla porta.", vel: 1.0, salto: 1.04, pot: 1.05, col: "#2f8f8a", frase: "Grande davi!" },
+  { id: "pavone", nome: "Il Pavone", tiro: "Ruota", desc: "Una coda enorme copre la visuale davanti alla porta.", vel: 1.05, salto: 1.04, pot: 1.09, col: "#2f8f8a", frase: "Grande davi!" },
   { id: "mc", nome: "Mc", tiro: "Il re del calcetto", desc: "Tre tiri uno dopo l'altro: quello buono è l'ultimo, d'oro.", vel: 1.04, salto: 1.04, pot: 1.0, col: "#d9a51f", frase: "Mc, il re del calcetto." },
-  { id: "ste", nome: "Ste", tiro: "Sì fratello... NO.", desc: "La palla arriva piano piano, poi scatta di colpo.", vel: 1.08, salto: 1.04, pot: 1.09, col: "#1d4fa0", frase: "Sì fratello, sì." },
+  { id: "ste", nome: "Ste", tiro: "Sì fratello... NO.", desc: "La palla arriva piano piano, poi scatta di colpo.", vel: 1.12, salto: 1.04, pot: 1.16, col: "#1d4fa0", frase: "Sì fratello, sì." },
 ];
 export const amico = id => AMICI.find(a => a.id === id);
 
@@ -33,7 +43,7 @@ const onda = t => { const f = t - Math.floor(t); return f < .5 ? 16 * f * (.5 - 
 const lim = (v, a, b) => v < a ? a : v > b ? b : v;
 
 export function nuovaPartita(a, b, durata = 60, seme = 1) {
-  const S = { t: 0, tempo: durata, golden: false, fase: 'via', ft: 1.6, gol: [0, 0], seme, p: [], b: null,
+  const S = { t: 0, tempo: durata, golden: false, tg: REG.golden, giro: seme & 1, fase: 'via', ft: 1.6, gol: [0, 0], seme, p: [], b: null,
               proj: [], piume: null, cut: null, vince: -1, fermo: 0, ev: [] };
   [a, b].forEach((id, i) => S.p.push({ id, i, d: i ? -1 : 1, en: 0 }));
   rimetti(S, 0);
@@ -42,7 +52,7 @@ export function nuovaPartita(a, b, durata = 60, seme = 1) {
 
 function rimetti(S, verso) {
   const { W, T } = CAMPO;
-  S.p.forEach((p, i) => Object.assign(p, { x: i ? W * .76 : W * .24, y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: 0, tocco: 0, terra: true }));
+  S.p.forEach((p, i) => Object.assign(p, { x: W * (i ? 1 - REG.via : REG.via), y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: 0, tocco: 0, scatto: 0, sriposo: 0, sdir: 0, terra: true }));
   S.b = { x: W / 2, y: 190, vx: verso * 90, vy: 0, r: RB, rot: 0, sp: null, inv: false, ultimo: -1 };
   S.proj = []; S.piume = null; S.fermo = 0;
 }
@@ -51,7 +61,7 @@ export const bloccato = p => p.stun > 0 || p.sonno > 0;
 const piede = p => ({ x: p.x + p.d * 36, y: p.y - 26 });
 const ricarica = (p, q) => { p.en = Math.min(1, p.en + q); };
 
-// Avanza di un passo. inp[i] = { l, r, j, k, s }
+// Avanza di un passo. inp[i] = { l, r, j, k, s, d }  (d: scatto, -1 sinistra, 1 destra)
 export function passo(S, inp) {
   const { W, T, PL, PH } = CAMPO;
   S.ev = []; S.t += STEP;
@@ -82,9 +92,17 @@ export function passo(S, inp) {
       if (S.gol[0] !== S.gol[1]) return chiudi(S);
       S.golden = true; S.ev.push({ e: 'golden' });
     }
+  } else if (attivo && S.golden && !S.b.sp) {
+    const prima = S.tg; S.tg = Math.max(0, S.tg - STEP);
+    if (prima > 8 && S.tg <= 8) S.ev.push({ e: 'ultimi' });
+    if (!S.tg) { // nessuno ha segnato: punto a chi tiene la palla nella metà avversaria
+      const m = S.b.x - W / 2, chi = m > 0 || (m === 0 && caso(S) < .5) ? 0 : 1;
+      S.gol[chi]++; S.aipunti = true; return chiudi(S);
+    }
   }
 
-  S.p.forEach((p, i) => muovi(S, p, inp[i] || {}, attivo));
+  S.giro = 1 - (S.giro | 0); // si alternano, così nessuno dei due lati arriva sempre primo
+  for (const i of [S.giro, 1 - S.giro]) muovi(S, S.p[i], inp[i] || {}, attivo);
   // i due giocatori non si attraversano
   const [a, b] = S.p, dx = b.x - a.x;
   if (Math.abs(dx) < 74 && Math.abs(a.y - b.y) < 88) {
@@ -115,11 +133,14 @@ function chiudi(S) {
 
 function muovi(S, p, c, attivo) {
   const { T } = CAMPO, A = amico(p.id);
-  for (const k of ['stun', 'sonno', 'k', 'kcd', 'arma', 'tocco']) p[k] = Math.max(0, p[k] - STEP);
-  if (attivo) ricarica(p, STEP / 15);
+  for (const k of ['stun', 'sonno', 'k', 'kcd', 'arma', 'tocco', 'scatto', 'sriposo']) p[k] = Math.max(0, p[k] - STEP);
+  if (attivo) ricarica(p, STEP / REG.carica);
   const ok = !bloccato(p);
   const vai = ok ? (c.r ? 1 : 0) - (c.l ? 1 : 0) : 0;
   p.vx += (vai * 345 * A.vel - p.vx) * (p.terra ? .25 : .14);
+  // scatto: breve e con un secondo di pausa, vale anche in aria
+  if (ok && c.d && !p.sriposo) { p.scatto = .15; p.sriposo = 1; p.sdir = c.d; S.ev.push({ e: 'dash', i: p.i, x: p.x, y: p.y, d: c.d }); }
+  if (p.scatto > 0) { if (ok) p.vx = p.sdir * 1020 * A.vel; else p.scatto = 0; }
   p.dir = vai;
   if (ok && c.j && p.terra) { p.vy = -800 * A.salto; p.terra = false; S.ev.push({ e: 'salto', x: p.x, y: p.y }); }
   if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = 4; p.k = 0; p.kcd = 0; c = { ...c, k: true }; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
@@ -159,7 +180,7 @@ function muoviPalla(S, dt) {
   }
   if (S.fase !== 'gioco') { B.vx *= .985; return; }
 
-  for (const p of S.p) {
+  for (const p of [S.p[S.giro | 0], S.p[1 - (S.giro | 0)]]) {
     const A = amico(p.id), f = piede(p);
     if (p.k > .06 && !p.colpito && dist(B.x - f.x, B.y - f.y) < 62) {
       p.colpito = true; p.tocco = .25; B.ultimo = p.i;
@@ -168,7 +189,7 @@ function muoviPalla(S, dt) {
         S.ev.push({ e: 'speciale', i: p.i }); return;
       }
       const av = p.dir * p.d; // avanti = tiro teso, indietro = pallonetto
-      B.vx = p.d * (790 * A.pot - (av < 0 ? 260 : 0)) + p.vx * .35;
+      B.vx = p.d * (REG.tiro * A.pot - (av < 0 ? 260 : 0)) + p.vx * .35;
       B.vy = (av > 0 ? -250 : av < 0 ? -720 : -430) - (B.y < p.y - 60 ? -160 : 0) + p.vy * .2;
       ricarica(p, .04);
       S.ev.push({ e: 'tiro', x: B.x, y: B.y, f: A.pot });
@@ -181,6 +202,8 @@ function muoviPalla(S, dt) {
       B.x = p.x + nx * m; B.y = p.y + cy + ny * m;
       if (vn < 0) { B.vx -= 1.62 * vn * nx; B.vy -= 1.62 * vn * ny; }
       if (cy < -50 && ny < -.5) B.vx += p.d * 26;
+      // il corpo para: di fronte la palla torna sempre in avanti, se scavalca rallenta
+      if (B.vx * p.d < 60) { if (ex * p.d > -12) B.vx = p.d * Math.max(60, Math.abs(B.vx) * REG.respinta); else if (B.vx * p.d < 0) B.vx *= REG.dietro; }
       if (B.y > T - B.r) B.y = T - B.r;
       if (!p.tocco) { p.tocco = .25; ricarica(p, .035); S.ev.push({ e: 'testa', x: B.x, y: B.y, f: Math.abs(vn) }); }
       B.ultimo = p.i;
@@ -194,7 +217,7 @@ function muoviPalla(S, dt) {
 }
 
 // ---------- tiri speciali ----------
-const VSP = { bro: 430, doc: 820, doclady: 820, argus: 860, spritzu: 800, broddoris: 1180, brodij: 1650, pavone: 880, mc: 980, ste: 260 };
+const VSP = { bro: 430, doc: 820, doclady: 820, argus: 1080, spritzu: 800, broddoris: 760, brodij: 1650, pavone: 1000, mc: 1100, ste: 260 };
 
 function lancia(S, i) {
   const { T } = CAMPO, p = S.p[i], B = S.b, id = p.id;
@@ -233,7 +256,7 @@ function passoSpeciale(S) {
     segui(.2);
   } else if (s.id === 'pavone') { s.ty = T - 105 + onda(s.t * 1.43) * 62; segui(.25); }
   else if (s.id === 'ste') { // lenta e amichevole, poi il voltafaccia
-    if (s.t < .95) { s.ty = T - 60; v = 260; } else { if (!s.scatto) { s.scatto = true; s.ty = T - 50 - caso(S) * 110; S.ev.push({ e: 'scatto', x: B.x, y: B.y }); } v = 1500; }
+    if (s.t < .8) { s.ty = T - 60; v = 260; } else { if (!s.scatto) { s.scatto = true; s.ty = T - 50 - caso(S) * 110; S.ev.push({ e: 'scatto', x: B.x, y: B.y }); } v = 2100; }
     segui(.1);
   } else if (s.id === 'spritzu') {
     if (!B.inv && !s.visto && s.t > .22) { B.inv = true; S.ev.push({ e: 'flash', x: B.x, y: B.y }); }
@@ -250,8 +273,8 @@ function passoSpeciale(S) {
       s.hc = .5; S.ev.push({ e: 'botta', x: B.x, y: B.y });
       def.kb = d * 520;
       if (s.id === 'doc') def.sonno = 2; else def.stun = 1.1;
-      if (['bro', 'broddoris'].includes(s.id)) { def.kb = d * 900; s.v *= .85; }
-      else finisciSp(S, d * 520, -500); // carambola oltre il difensore stordito
+      if (s.id === 'bro') { def.kb = d * 900; s.v *= .68; }
+      else finisciSp(S, d * REG.carambola, -500); // carambola oltre il difensore stordito
       return;
     }
   }
@@ -286,9 +309,9 @@ function muoviExtra(S) {
 
 // ---------- computer ----------
 export const LIVELLI = {
-  facile:    { pigro: .62, errore: 90, para: .25, calcia: .45, salta: .5 },
-  normale:   { pigro: .86, errore: 45, para: .5,  calcia: .75, salta: .8 },
-  difficile: { pigro: 1,   errore: 12, para: .8,  calcia: 1,   salta: 1 },
+  facile:    { pigro: .62, errore: 90, para: .25, calcia: .45, salta: .5, scatta: .1 },
+  normale:   { pigro: .86, errore: 45, para: .5,  calcia: .75, salta: .8, scatta: .4 },
+  difficile: { pigro: 1,   errore: 12, para: .8,  calcia: 1,   salta: 1, scatta: .8 },
 };
 // livello: 'facile' | 'normale' | 'difficile', oppure un numero da 0 a 2 per i valori intermedi
 const NOMI = Object.keys(LIVELLI), misti = {};
@@ -300,7 +323,7 @@ export function computer(S, i, m, livello) {
   const L = forza(livello), { W, T } = CAMPO, p = S.p[i], B = S.b, d = p.d, c = {};
   if (S.fase !== 'gioco') return c;
   m.t = (m.t || 0) - 1;
-  if (m.t <= 0) { m.t = 10 + Math.random() * 10; m.err = (Math.random() - .5) * L.errore; m.attivo = Math.random() < L.pigro; m.kk = Math.random() < L.calcia; m.jj = Math.random() < L.salta; }
+  if (m.t <= 0) { m.t = 10 + Math.random() * 10; m.err = (Math.random() - .5) * L.errore; m.attivo = Math.random() < L.pigro; m.kk = Math.random() < L.calcia; m.jj = Math.random() < L.salta; m.ss = Math.random() < L.scatta; }
   const s = B.sp;
   if (s && s.o !== i) { // difesa dal tiro speciale
     if (m.sp !== s.x0 + s.y0) { m.sp = s.x0 + s.y0; m.para = Math.random() < L.para; }
@@ -316,15 +339,21 @@ export function computer(S, i, m, livello) {
   if (dx < -8) { // palla alle spalle: rientra
     meta = B.x - d * 95;
     if (B.y > p.y - 110 && Math.abs(dx) < 110 && m.jj) c.j = true;
+    if (dx < -230 && B.vx * d < -120 && m.ss) c.d = -d;
   } else {
     meta = px - d * 58;
     const avanti = d > 0 ? meta : W - meta;
     if (avanti > W * .72) meta = d > 0 ? W * .72 : W * .28;
     if (B.y < 230 && B.vy < 0) meta -= d * 60;
+    if (dx > 170 && dx < 330 && B.y > p.y - 120 && Math.abs(B.vx) < 260 && p.terra && m.ss) c.d = d;
   }
   if (m.attivo && Math.abs(meta - p.x) > 14) meta > p.x ? c.r = true : c.l = true;
   if (dx > -20 && dx < 105 && B.y < p.y - 108 && B.y > p.y - 250 && B.vy > -150 && m.jj) c.j = true;
   if (dx > -5 && dx < 100 && Math.abs(B.y - (p.y - 35)) < 72 && m.kk) c.k = true;
+  // avversario piantato in porta: pallonetto (si calcia arretrando)
+  const o = S.p[1 - i], fondo = d > 0 ? W - o.x : o.x, manca = d > 0 ? W - B.x : B.x;
+  m.muro = fondo < 235 ? (m.muro || 0) + 1 : 0;
+  if (c.k && m.muro > 50 && manca > 330 && manca < 760 && !p.arma && m.jj) { c.r = d < 0; c.l = d > 0; }
   if (p.en >= 1 && dx > 0 && dx < 150 && B.y > p.y - 130 && m.kk) c.s = true;
   if (p.arma > 0 && dx > -5 && dx < 100) c.k = true;
   return c;

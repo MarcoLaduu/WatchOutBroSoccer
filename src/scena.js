@@ -2,6 +2,7 @@
 import Phaser from 'phaser';
 import { CAMPO, STEP, passo, computer, bloccato, amico } from './partita.js';
 import * as D from './disegni.js';
+import { campo } from './campi.js';
 import { suona } from './suoni.js';
 
 const { W, H, T } = CAMPO, K = 2;
@@ -12,8 +13,6 @@ export default class Scena extends Phaser.Scene {
   constructor() { super('campo'); }
 
   create() {
-    this.tex('sfondo', W, H, 0, 0, g => D.fondale(g, W, H));
-    this.tex('muro', W, 48, 0, 0, g => D.muretto(g, W));
     [0, 1].forEach(r => this.tex('tifo' + r, W + 40, 110, 20, 14, g => D.tifosi(g, W, r)));
     this.tex('portaD', 116, 244, 14, 0, g => D.porta(g, false)); this.tex('portaA', 116, 244, 14, 0, g => D.porta(g, true));
     this.tex('palla', 52, 52, 26, 26, g => D.pallone(g)); this.tex('ovale', 110, 80, 55, 40, g => D.ovale(g));
@@ -25,9 +24,9 @@ export default class Scena extends Phaser.Scene {
     this.tex('ruota', 800, 450, 400, 405, g => { for (const [n, l] of [[13, 370], [11, 285], [9, 200]]) for (let i = 0; i < n; i++) { g.save(); g.rotate(-Math.PI + (i + .5) * Math.PI / n); D.piuma(g, l * .5, 1.5); g.translate(l * .5 - 20, 0); D.piuma(g, l * .5, 1.5); g.restore(); } });
 
     this.cameras.main.setZoom(this.scale.width / W).centerOn(W / 2, H / 2);
-    this.img('sfondo', 0, 0, 0);
+    this.sfondo = this.add.image(0, 0, 'punto').setOrigin(0).setScale(1 / K).setDepth(0);
     this.tifo = [this.img('tifo0', 0, 332, 1), this.img('tifo1', 0, 356, 2)];
-    this.img('muro', 0, 402, 3);
+    this.muro = this.add.image(0, 402, 'punto').setOrigin(0).setScale(1 / K).setDepth(3); this.terra(campo('mare'));
     for (const [k, d] of [['portaD', 5], ['portaA', 14]]) { this.img(k, 0, 298, d); this.img(k, W, 298, d).scaleX *= -1; }
     this.ombre = [0, 1, 2].map(() => this.img('ombra', 0, T + 12, 6));
     this.palla = this.img('palla', 0, 0, 12); 
@@ -35,6 +34,7 @@ export default class Scena extends Phaser.Scene {
     this.pool = { palla: [], onda: [], luce: [] };
     this.lampo = this.add.rectangle(0, 0, W, H, 0xffffff).setOrigin(0).setDepth(15).setAlpha(0);
     this.part = Array.from({ length: 170 }, () => ({ o: this.img('punto', 0, 0, 16).setVisible(false), v: 0 })); this.np = 0;
+    this.scie = Array.from({ length: 10 }, () => this.add.image(0, 0, 'punto').setDepth(9).setVisible(false)); this.nf = 0;
     this.stelle = Array.from({ length: 6 }, () => this.img('stella', 0, 0, 17).setVisible(false));
     this.zeta = this.add.text(0, 0, 'Zzz', { fontFamily: '"Lilita One", sans-serif', fontSize: '40px', color: '#fff', stroke: '#2b1a1d', strokeThickness: 7 }).setDepth(17).setVisible(false);
     this.scritte = Array.from({ length: 4 }, () => this.add.text(0, 0, '', { fontFamily: '"Lilita One", sans-serif', fontSize: '46px', color: '#fff', stroke: '#2b1a1d', strokeThickness: 9 }).setOrigin(.5).setDepth(18).setVisible(false)); this.ns = 0;
@@ -50,7 +50,15 @@ export default class Scena extends Phaser.Scene {
   }
   img(k, x, y, d) { return this.add.image(x, y, k).setOrigin(...this.meta[k]).setScale(1 / K).setDepth(d); }
 
-  nuova(S, regia) { // regia: { ingressi(S), hud(S), evento(e, S), muto }
+  terra(c) { // cambia campo; le immagini di quello vecchio si buttano, pesano
+    if (this.campo?.id === c.id) return; const v = this.campo; this.campo = c;
+    this.tex('sfondo-' + c.id, W, H, 0, 0, g => c.sfondo(g, W, H)); this.tex('muro-' + c.id, W, 48, 0, 0, g => D.muretto(g, W, c.muro));
+    this.sfondo.setTexture('sfondo-' + c.id); this.muro.setTexture('muro-' + c.id); this.tifo.forEach(t => t.setTint(c.tifo));
+    if (v) for (const k of ['sfondo-', 'muro-']) this.textures.remove(k + v.id);
+  }
+
+  nuova(S, regia) { // regia: { ingressi(S), hud(S), evento(e, S), muto, campo }
+    this.terra(campo(regia.campo));
     this.S = S; this.regia = regia; this.mem = [{}, {}]; this.acc = 0; this.stop = 0; this.fiesta = 0;
     this.attori.forEach(a => a.c.destroy());
     this.attori = S.p.map((p, i) => {
@@ -95,7 +103,8 @@ export default class Scena extends Phaser.Scene {
     const S = this.S, t = v => { this.trauma = Math.min(1, this.trauma + v); };
     if (e.e === 'tiro') { this.sbuffo(e.x, e.y, 7, [0xffffff, 0xffd23f], 260); this.schiaccia = .18; }
     if (e.e === 'testa' && e.f > 260) this.sbuffo(e.x, e.y, 4, [0xffffff], 150);
-    if (e.e === 'salto') this.sbuffo(e.x, e.y, 5, [0xd8f0c0, 0xffffff], 120, -20);
+    if (e.e === 'salto') this.sbuffo(e.x, e.y, 5, this.campo.polvere, 120, -20);
+    if (e.e === 'dash') this.sbuffo(e.x - e.d * 20, e.y, 9, this.campo.polvere, 210, -30);
     if (e.e === 'spinta') this.sbuffo(e.x, e.y, 5, [0xffffff], 200);
     if (e.e === 'palo') { t(.2); this.scritta('Palo!', lim(e.x, 110, W - 110), e.y - 50); }
     if (e.e === 'arma') this.sbuffo(e.x, e.y - 50, 18, SCIA[S.p[e.i].id], 330);
@@ -127,7 +136,10 @@ export default class Scena extends Phaser.Scene {
     this.fiesta = Math.max(0, this.fiesta - dt); this.trauma = Math.max(0, this.trauma - 1.5 * dt); this.schiaccia = Math.max(0, (this.schiaccia || 0) - dt);
     const s = this.regia.calmo ? 0 : this.trauma ** 2, n = this.ora * 34; this.cameras.main.setScroll(W / 2 - this.scale.width / 2 + Math.sin(n * 1.7) * 13 * s, H / 2 - this.scale.height / 2 + Math.sin(n * 2.3) * 10 * s);
     this.tifo.forEach((f, i) => { f.y = 332 + i * 24 - Math.abs(Math.sin(this.ora * (this.fiesta ? 11 : 2.2) + i * 1.4)) * (this.regia.calmo ? 0 : this.fiesta ? 15 : 2.5); });
+    for (const o of this.scie) if (o.visible) { o.alpha -= dt * 3.4; if (o.alpha <= 0) o.setVisible(false); }
+    if (this.campo.fiocchi && !this.regia.calmo && Math.random() < dt * 16) this.granello(Math.random() * W, -10, -20 - Math.random() * 30, 90 + Math.random() * 60, 0xffffff, 4, .5 + Math.random() * .4, 0);
     const S = this.S, B = S.b;
+    S.p.forEach((p, i) => { if (!(p.scatto > 0)) return; const a = this.attori[i], o = this.scie[this.nf = (this.nf + 1) % 10]; if (Math.abs(a.scia - p.x) < 24) return; a.scia = p.x; o.setTexture(a.testa.texture.key).setOrigin(a.testa.originX, a.testa.originY).setScale(p.d / K, 1 / K).setPosition(a.c.x, a.c.y - 68).setAlpha(.5).setVisible(true); });
     if (B.sp && !B.inv && S.fase === 'gioco' && !(B.sp.ritardo > 0)) { const c = SCIA[B.sp.id]; for (let i = 0; i < 2; i++) this.granello(B.x + (Math.random() - .5) * B.r, B.y + (Math.random() - .5) * B.r * 1.4, (Math.random() - .5) * 70, 0, c[(Math.random() * c.length) | 0], .4, 1 + Math.random() * .7, 0); }
     S.p.forEach(p => { if (p.arma > 0 && Math.random() < .6) this.granello(p.x + (Math.random() - .5) * 70, p.y - 10, 0, -190, SCIA[p.id][Math.random() < .5 ? 0 : 1], .5, .55, 0); });
   }
@@ -144,7 +156,7 @@ export default class Scena extends Phaser.Scene {
       A.c.setPosition(x, y - salt).setScale(d * (1 + z), 1 - z);
       const moto = p.terra && Math.abs(p.vx) > 40; A.passo += moto ? dt * 15 : 0; const w = moto ? Math.sin(A.passo) : 0;
       A.testa.y = -68 - Math.abs(w) * 3 + (p.sonno > 0 ? 5 : 0) + (moto ? 0 : Math.sin(this.ora * 3 + i) * 1.3);
-      A.testa.rotation = p.stun > 0 ? Math.sin(this.ora * 20) * .09 : p.sonno > 0 ? .22 : lim(p.vx * d / 4200, -.08, .08);
+      A.testa.rotation = p.stun > 0 ? Math.sin(this.ora * 20) * .09 : p.sonno > 0 ? .22 : lim(p.vx * d / 4200, -.08, p.scatto > 0 ? .2 : .08);
       A.s1.setPosition(-9 - w * 11, -10 - Math.max(0, w) * 7);
       if (p.k > 0) { const s = Math.sin(Math.min(1, (1 - p.k / .24) * 1.35) * 2.4); A.s2.setPosition(11 + s * 33, -10 - s * 20).setRotation(-s * 1.05); A.testa.rotation -= s * .1; }
       else A.s2.setPosition(11 + w * 11, -10 - Math.max(0, -w) * 7).setRotation(p.terra ? 0 : .3);

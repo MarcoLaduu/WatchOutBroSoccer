@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
 </head>
-<body class="menu">
+<body class="menu carica">
 <main>
   <section id="palco">
     <div id="campo"></div>
-    <header id="testata"><h1>WatchOut<br>Bro Soccer</h1><div><button id="gioca" type="button" class="primario">Gioca</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></div></header>
+    <header id="testata"><h1>WatchOut<br>Bro Soccer</h1><div><button id="gioca" type="button" class="primario">Gioca</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></div><p id="carico" role="status">Un attimo, chiamo i ragazzi...</p></header>
     <div id="hud">
       <div class="g" id="g0"><canvas width="120" height="120"></canvas><div><b></b><s><u></u></s></div></div>
       <div id="tabellone"><span id="punti">0–0</span><span id="tempo">60</span></div><span id="ping"></span>
@@ -45,11 +45,14 @@
     </div>
     <h2 id="chi"></h2>
     <div id="rosa" class="rosa"></div>
+    <h2>Scegli il campo</h2>
+    <div id="campi" role="group" aria-label="Campo"></div>
     <div id="avvio"><div id="livelli" role="group" aria-label="Difficoltà"></div><div><button id="gioca2" type="button" class="primario">Gioca</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></div></div>
     <div id="aiuto">
-      <p><kbd>←</kbd> <kbd>→</kbd> corri</p><p><kbd>↑</kbd> salta</p><p><kbd>Spazio</kbd> calcia</p><p><kbd>↓</kbd> tiro speciale, a barra piena</p>
-      <p class="largo">Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto.</p>
-      <button id="muto" type="button" class="secondario"></button><button id="intero" type="button" class="secondario">Schermo intero</button>
+      <p><kbd>←</kbd> <kbd>→</kbd> corri</p><p><kbd>←</kbd><kbd>←</kbd> scatto</p><p><kbd>↑</kbd> salta</p><p><kbd>Spazio</kbd> calcia</p><p><kbd>↓</kbd> tiro speciale, a barra piena</p>
+      <p class="largo">Due colpi veloci sulla stessa freccia fanno uno scatto. Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto. In parità c'è il golden gol: se dopo 20 secondi nessuno segna, perde chi ha la palla nella propria metà.</p>
+      <p class="largo">Con il controller: levetta o croce per correre, A salta, X calcia, Y tiro speciale, dorsali per lo scatto.</p>
+      <button id="muto" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button>
     </div>
   </section>
 </main>

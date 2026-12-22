@@ -127,3 +127,14 @@ small{display:block;margin-top:14px;font-size:14px}
 @media(max-width:700px) and (orientation:portrait){#lobby{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px}}
 @media(max-width:640px){#testata>div{gap:8px}#testata .primario{font-size:15px;padding:4px 11px;min-height:40px}}
 @media(max-height:500px){#lobby{grid-template-columns:270px minmax(0,1fr);gap:16px;padding-block:8px}#lobby h2{font-size:19px;margin-bottom:5px}#l-rosa{gap:8px}#l-rosa canvas{width:min(70%,14dvh)}#l-rosa button{min-height:0;padding:2px 2px 5px}#l-link{margin-bottom:9px;gap:5px 8px}#l-url{min-height:36px;padding:2px 8px}#l-copia{font-size:16px;min-height:38px}#l-invia{min-height:38px}#lobby .volti canvas{max-height:20dvh}}
+
+/* caricamento */
+#carico{display:none;margin:0;background:var(--ink);color:#fff;font-weight:800;padding:8px 18px;border-radius:99px}.carica #carico{display:block}.carica #testata>div,.carica #scelte{visibility:hidden}.carica #testata>div{position:absolute}.carica #campo{background:linear-gradient(#1fa5d8,#74d0e8 55%,#22b7bf 55%,#22b7bf 74%,#5cbf4a 74%,#3a9a3f)}
+
+/* campi, controller */
+#campi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;color:var(--ink)}#campi button{padding:0;overflow:hidden;display:grid;font-weight:800;line-height:1.1;border-radius:16px}
+#campi canvas,#campi i{display:block;width:100%;aspect-ratio:2;border-bottom:3px solid var(--ink)}#campi i{display:grid;place-items:center;background:var(--sole);font:400 clamp(28px,5vw,54px) var(--tit)}#campi span{padding:6px 2px 7px;font-size:15px}
+#campi [aria-pressed=true]{box-shadow:0 0 0 5px var(--sole)}
+@media(max-width:640px){#campi{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#campi span{font-size:13px}}
+.pad button:focus{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px var(--ink)}.pad.touch.gioca #tocchi{display:none}
+@media(max-width:640px){#avvio>div:last-child{display:grid;grid-template-columns:1fr 1fr;gap:12px}#avvio .primario{font-size:22px;padding:8px 10px}#avvio .vai-online{grid-column:1/-1}#campi button:last-child{grid-column:span 2}#campi button:last-child i{aspect-ratio:auto;height:100%}#campi button:last-child{grid-template-rows:1fr auto}}

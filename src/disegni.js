@@ -98,8 +98,8 @@ export function fondale(g, W, H) {
   g.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 8; i += 2) { const a = i * 150, k = x => 600 + (x - 600) * 1.32; g.beginPath(); g.moveTo(a, 440); g.lineTo(a + 150, 440); g.lineTo(k(a + 150), H); g.lineTo(k(a), H); g.fill(); }
   g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 456); g.lineTo(W, 456); g.moveTo(600, 456); g.lineTo(600, H); g.stroke(); g.beginPath(); g.ellipse(600, 540, 150, 34, 0, 0, 7); g.stroke();
 }
-export function muretto(g, W) { // origine y=0 -> 400 nel mondo
-  g.fillStyle = '#fff4e2'; g.fillRect(0, 0, W, 48); g.fillStyle = '#e9cfae'; g.fillRect(0, 40, W, 8); g.fillStyle = '#ff5a3c'; g.fillRect(0, 0, W, 9);
+export function muretto(g, W, [su, giu, bordo]) { // origine y=0 -> 400 nel mondo
+  g.fillStyle = su; g.fillRect(0, 0, W, 48); g.fillStyle = giu; g.fillRect(0, 40, W, 8); g.fillStyle = bordo; g.fillRect(0, 0, W, 9);
   const C = ['#1f8fe0', '#ffd23f', '#2fb7a6', '#ff5a3c'];
   for (let i = 0; i < 12; i++) { g.fillStyle = C[i % 4]; g.beginPath(); g.moveTo(i * 100 + 22, 32); g.lineTo(i * 100 + 42, 17); g.lineTo(i * 100 + 62, 32); g.lineTo(i * 100 + 82, 17); g.lineTo(i * 100 + 82, 25); g.lineTo(i * 100 + 62, 40); g.lineTo(i * 100 + 42, 25); g.lineTo(i * 100 + 22, 40); g.fill(); }
 }

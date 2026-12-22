@@ -6,6 +6,7 @@
 
 const PREFIX = 'wobs-';                          // per non scontrarsi con altri siti che usano PeerJS
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // niente 0/O e 1/I, che si confondono
+export const VERSIONE = 4;                       // cambiarla quando cambiano regole o messaggi
 export const DELAY = 4;                          // ritardo di partenza dei tasti in fotogrammi (~67 ms); poi si adatta al ping
 
 import { TURN } from './turn.js';
@@ -49,9 +50,9 @@ export function shareLink(code) {
   const u = new URL(location.href); u.hash = `BRO-${code}`; return u.toString();
 }
 
-// Tasti in un numero: corsa e salto "tenuti" (bit 0-2), calcio e speciale "appena premuti" (bit 7-8).
-export const impacca = c => (c.l ? 1 : 0) | (c.r ? 2 : 0) | (c.j ? 4 : 0) | (c.k ? 128 : 0) | (c.s ? 256 : 0);
-export const spacca = b => ({ l: !!(b & 1), r: !!(b & 2), j: !!(b & 4), k: !!(b & 128), s: !!(b & 256) });
+// Tasti in un numero: corsa e salto "tenuti" (bit 0-2), calcio, speciale e scatto "appena premuti" (bit 7-10).
+export const impacca = c => (c.l ? 1 : 0) | (c.r ? 2 : 0) | (c.j ? 4 : 0) | (c.k ? 128 : 0) | (c.s ? 256 : 0) | (c.d < 0 ? 512 : c.d > 0 ? 1024 : 0);
+export const spacca = b => ({ l: !!(b & 1), r: !!(b & 2), j: !!(b & 4), k: !!(b & 128), s: !!(b & 256), d: b & 512 ? -1 : b & 1024 ? 1 : 0 });
 
 // Una sessione online. Eventi: onStatus(testo), onMessage(msg), onClose(motivo).
 export class NetSession {
@@ -117,7 +118,7 @@ export class NetSession {
     this.conn = conn;
     conn.on('open', () => {
       this.status = 'connected'; this.lastRecv = performance.now();
-      this.send({ t: 'hello', v: 2 });
+      this.send({ t: 'hello', v: VERSIONE });
       if (!this.host) this.attachIn(this.peer.connect(conn.peer, { label: 'in', reliable: false, serialization: 'json' }));
       this.ping();
     });
