@@ -1,0 +1,13 @@
+# Stessi "a capo" su ogni computer: niente file segnati come modificati
+# solo perché Windows e Mac li scrivono in modo diverso.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# immagini e font: mai toccati
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary
+*.mp3 binary
