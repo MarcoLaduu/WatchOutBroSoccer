@@ -27,7 +27,9 @@ export default class Scena extends Phaser.Scene {
     this.sfondo = this.add.image(0, 0, 'punto').setOrigin(0).setScale(1 / K).setDepth(0);
     this.tifo = [this.img('tifo0', 0, 332, 1), this.img('tifo1', 0, 356, 2)];
     this.muro = this.add.image(0, 402, 'punto').setOrigin(0).setScale(1 / K).setDepth(3); this.terra(campo('mare'));
-    for (const [k, d] of [['portaD', 5], ['portaA', 14]]) { this.img(k, 0, 298, d); this.img(k, W, 298, d).scaleX *= -1; }
+    // il disegno della porta è fatto per 86x200: lo si allarga sulle misure vere (CAMPO.PL, CAMPO.PH)
+    const px = CAMPO.PL / 86, py = CAMPO.PH / 200;
+    for (const [k, d] of [['portaD', 5], ['portaA', 14]]) for (const lato of [1, -1]) this.img(k, lato > 0 ? 0 : W, T - 222 * py, d).setScale(lato * px / K, py / K);
     this.ombre = [0, 1, 2].map(() => this.img('ombra', 0, T + 12, 6));
     this.palla = this.img('palla', 0, 0, 12); 
     this.ruota = this.img('ruota', 0, 0, 13).setVisible(false);

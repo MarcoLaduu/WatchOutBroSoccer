@@ -2,7 +2,7 @@
 // Lo stato S è un oggetto semplice (serializzabile) e il passo è fisso a 1/60 s:
 // serve a poter aggiungere l'online più avanti senza riscrivere nulla.
 
-export const CAMPO = { W: 1200, H: 600, T: 520, PL: 86, PH: 200 };
+export const CAMPO = { W: 1200, H: 600, T: 520, PL: 92, PH: 240 }; // PL profondità e PH altezza delle porte
 export const STEP = 1 / 60;
 export const RB = 24;
 // Le manopole del ritmo, da ritoccare con `node test/simula.mjs` sotto mano.

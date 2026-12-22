@@ -6,14 +6,17 @@
 <meta name="claude:search" content="Gioco di calcio 1 contro 1 con testoni cartoon su un campetto in riva al mare, simile a Head Soccer. Si sceglie tra 10 personaggi, ognuno con un tiro speciale, e si gioca una partita da 60 secondi contro il computer, un torneo a eliminazione o una sfida online su invito. Funziona con tastiera o pulsanti touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-DtBFyveR.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-KQZNvJsI.css">
+  <script type="module" crossorigin src="./assets/index-DGJZX0uW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C54cn2jc.css">
 </head>
-<body class="menu">
+<body class="menu carica">
 <main>
   <section id="palco">
     <div id="campo"></div>
-    <header id="testata"><h1>WatchOut<br>Bro Soccer</h1><div><button id="gioca" type="button" class="primario">Gioca</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></div></header>
+    <header id="testata"><h1>WatchOut<br>Bro Soccer</h1>
+      <nav class="voci" aria-label="Menu principale"><button id="gioca" type="button" class="primario">Partita veloce</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></nav>
+      <button id="apri-opz" type="button" class="tondo" aria-label="Opzioni"><svg viewBox="0 0 24 24" width="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1L11 21h4l.4-2.9a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+      <p id="carico" role="status">Un attimo, chiamo i ragazzi...</p></header>
     <div id="hud">
       <div class="g" id="g0"><canvas width="120" height="120"></canvas><div><b></b><s><u></u></s></div></div>
       <div id="tabellone"><span id="punti">0–0</span><span id="tempo">60</span></div><span id="ping"></span>
@@ -22,13 +25,20 @@
     </div>
     <div id="avviso" role="status" hidden></div>
     <div id="cut" hidden><canvas width="420" height="420"></canvas><div><span></span><b></b></div></div>
+    <div id="opzioni" role="dialog" aria-labelledby="o-titolo" hidden><h2 id="o-titolo">Opzioni</h2>
+      <div class="btn-opz"><button id="muto" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button></div>
+      <div id="aiuto">
+        <p class="solo-touch">Premi Speciale quando la barra è piena, poi Calcio per lanciarlo.</p>
+        <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> tiro speciale, a barra piena</p>
+        <p>Due colpi veloci sulla stessa freccia fanno uno scatto. Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto. In parità c'è il golden gol: se dopo 20 secondi nessuno segna, perde chi ha la palla nella propria metà.</p>
+        <p class="no-touch">Con il controller: levetta o croce per correre, A salta, X calcia, Y tiro speciale, dorsali per lo scatto.</p>
+      </div>
+      <button id="chiudi-opz" type="button" class="primario">Fatto</button></div>
     <div id="pannello" role="dialog" aria-labelledby="p-titolo" hidden><canvas id="p-testa" width="240" height="240"></canvas><div><h2 id="p-titolo"></h2><p id="p-testo"></p><div id="p-btn"></div></div></div>
   </section>
   <div id="tocchi" aria-label="Comandi touch">
-    <div><button type="button" data-c="l" aria-label="Sinistra"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8z"/></svg></button><button type="button" data-c="r" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8z"/></svg></button></div>
-    <p id="gira">Con il telefono in orizzontale il campo è più grande.</p>
-    <div><button type="button" data-c="s" id="spec">Speciale</button><button type="button" data-c="k" id="t-calcio">Calcio</button><button type="button" data-c="j">Salto</button></div>
-  </div>
+    <div class="sx"><button type="button" data-c="l" class="freccia" aria-label="Sinistra"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M6 32 46 5v14h68v26H46v14z"/></svg></button><button type="button" data-c="r" class="freccia" aria-label="Destra"><svg viewBox="0 0 120 64" aria-hidden="true"><path d="M114 32 74 5v14H6v26h68v14z"/></svg></button></div>
+    <div class="dx"><button type="button" data-c="s" id="spec"><span>Speciale</span></button><button type="button" data-c="k" id="t-calcio"><span>Calcio</span></button><button type="button" data-c="j" id="t-salto"><span>Salto</span></button></div>  </div>
   <section id="lobby" aria-label="Sfida un amico">
     <div class="scheda"><div id="l-volti" class="volti due"><canvas width="320" height="320"></canvas><strong>VS</strong><canvas width="320" height="320"></canvas></div><h2 id="l-titolo"></h2><p id="l-testo" role="status"></p>
       <div id="l-link"><input id="l-url" readonly aria-label="Link della sfida"><button id="l-copia" type="button" class="primario">Copia link</button><button id="l-invia" type="button" class="secondario">Invia</button></div>
@@ -41,18 +51,16 @@
     <div id="festa" aria-hidden="true"></div>
   </section>
   <section id="scelte">
+    <div id="barra"><button id="indietro" type="button" class="secondario">‹ Menu</button><h2 id="s-titolo">Partita veloce</h2><button id="via" type="button" class="primario">Gioca</button></div>
     <div id="sfida">
       <button type="button" id="scelta-io"><em>Tu</em><canvas width="300" height="300"></canvas><div><b></b><strong></strong><p></p><div class="barre"></div></div></button>
       <button type="button" id="scelta-lui"><em>Computer</em><canvas width="300" height="300"></canvas><div><b></b><strong></strong><p></p><div class="barre"></div></div></button>
     </div>
     <h2 id="chi"></h2>
     <div id="rosa" class="rosa"></div>
-    <div id="avvio"><div id="livelli" role="group" aria-label="Difficoltà"></div><div><button id="gioca2" type="button" class="primario">Gioca</button><button type="button" class="primario vai-torneo">Torneo</button><button type="button" class="primario vai-online">Sfida un amico</button></div></div>
-    <div id="aiuto">
-      <p><kbd>←</kbd> <kbd>→</kbd> corri</p><p><kbd>↑</kbd> salta</p><p><kbd>Spazio</kbd> calcia</p><p><kbd>↓</kbd> tiro speciale, a barra piena</p>
-      <p class="largo">Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto.</p>
-      <button id="muto" type="button" class="secondario"></button><button id="intero" type="button" class="secondario">Schermo intero</button>
-    </div>
+    <div id="avvio"><h2>Difficoltà</h2><div id="livelli" role="group" aria-label="Difficoltà"></div></div>
+    <div id="scelta-campo"><h2>Scegli il campo</h2>
+    <div id="campi" role="group" aria-label="Campo"></div></div>
   </section>
 </main>
 </body>

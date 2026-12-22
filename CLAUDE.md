@@ -12,6 +12,7 @@ For any game-development task, load the `router` skill first and follow the skil
 - `src/main.js`: menu, tastiera, touch, vibrazione, HUD. `src/torneo.js`: regole del torneo (10 iscritti, 4 turni, livello crescente, un ripescaggio). `test/simula.mjs`: simulazione di equilibrio (`npm test`).
 
 ## Regole decise
+- Schermate: menu principale (partita dimostrativa dietro) → scelta giocatori (partita veloce o torneo) → partita; opzioni dall'ingranaggio. Su telefono sempre orizzontale: schermo intero al tocco e, se resta in verticale, `main` ruotato via CSS (misure in cqw/cqh, non vw/vh).
 - Partita da 60 s, in parità golden gol di 20 s, poi perde chi ha la palla nella propria metà. Comandi: sinistra, destra, salto, calcio, speciale; due colpi veloci sulla stessa freccia = scatto (0,15 s, poi 1 s di pausa).
 - Ritmo: circa 7 gol a partita a livello normale. Le manopole sono in `REG` dentro `partita.js`; se si cambiano, rilanciare `npm test` e alzare `VERSIONE` in `net.js`. Una porta più bassa rende imbattibile chi sta fermo in porta: lasciarla a 200.
 - Il corpo para: di fronte la palla torna sempre in avanti. I due giocatori si muovono a turni alterni (`giro`), così nessun lato è favorito.

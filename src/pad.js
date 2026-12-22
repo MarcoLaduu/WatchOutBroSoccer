@@ -39,7 +39,7 @@ export function leggiPad(a) {
 
 const visibile = e => !e.disabled && e.checkVisibility?.({ visibilityProperty: true }) !== false && e.getClientRects().length > 0;
 function sposta(dir) { // va al pulsante più vicino in quella direzione
-  const p = document.getElementById('pannello'), tutti = [...(p.hidden ? document : p).querySelectorAll('button')].filter(visibile); if (!tutti.length) return;
+  const p = [document.getElementById('opzioni'), document.getElementById('pannello')].find(e => e && !e.hidden), tutti = [...(p || document).querySelectorAll('button')].filter(visibile); if (!tutti.length) return;
   const vai = e => { e.focus({ preventScroll: true, focusVisible: true }); e.scrollIntoView({ block: 'nearest' }); };
   const da = document.activeElement; if (!tutti.includes(da)) return vai(tutti[0]);
   const c = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r]; }, [x, y, R] = c(da), oriz = dir === 'sx' || dir === 'dx', v = dir === 'dx' || dir === 'giu' ? 1 : -1;
