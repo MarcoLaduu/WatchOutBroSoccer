@@ -14,6 +14,9 @@ import { TURNI, nuovoTorneo, prossima, risultato, ripesca, eliminato, vince } fr
 
 await caricaFacce();
 const $ = id => document.getElementById(id), B = document.body, M = document.querySelector('main');
+// titolo del menu: ogni lettera in un suo pezzo, così può cadere e ondeggiare per conto suo (l'animazione è nel CSS)
+{ const h = document.querySelector('#testata h1'); let i = 0; h.setAttribute('aria-label', h.innerHTML.split('<br>').join(' '));
+  h.innerHTML = h.innerHTML.split('<br>').map(r => [...r].map(c => c === ' ' ? ' ' : `<span class="l" style="--i:${i++}" aria-hidden="true">${c}</span>`).join('')).join('<br>'); }
 // scelta dei giocatori: pensata per circa 1180x820, sui monitor più grandi si ingrandisce fin dove ci sta
 const scala = () => M.style.setProperty('--z', Math.max(1, Math.min(M.clientWidth / 1180, M.clientHeight / 820)).toFixed(3));
 addEventListener('resize', scala); scala();

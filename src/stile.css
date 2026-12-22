@@ -24,7 +24,12 @@ body:not(.menu):not(.gioca) #palco,body:not(.menu) #testata,.menu #hud,body:not(
 
 /* menu principale */
 #testata{position:absolute;inset:0;bottom:max(0px,calc(100% - 100cqh));display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4cqw 3cqw 5cqw;background:linear-gradient(rgba(8,47,69,.35),transparent 45%,rgba(8,47,69,.45))}
-#testata h1{margin:0;text-align:center;line-height:.95;font-size:clamp(32px,8.5cqw,100px);color:#fff;-webkit-text-stroke:clamp(6px,1.3cqw,14px) var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+#testata h1{margin:0;text-align:center;line-height:.95;font-size:clamp(32px,8.5cqw,100px);color:#fff;-webkit-text-stroke:clamp(6px,1.3cqw,14px) var(--ink);paint-order:stroke fill;transform:rotate(-3deg);animation:dondola 3.6s ease-in-out 1.2s infinite alternate}
+/* titolo animato: le lettere cadono una alla volta, poi un'onda le attraversa di continuo */
+#testata h1 .l{display:inline-block;animation:lettera .55s cubic-bezier(.3,1.7,.5,1) calc(var(--i) * 45ms) both,onda 2.6s ease-in-out calc(1.1s + var(--i) * 85ms) infinite}
+@keyframes lettera{from{translate:0 -140%;scale:.5 1.4;opacity:0}}
+@keyframes onda{0%,45%,100%{transform:none}15%{transform:translateY(-14%) rotate(-5deg) scale(1.08)}30%{transform:translateY(3%) scale(1.04,.94)}}
+@keyframes dondola{from{transform:rotate(-3deg)}to{transform:rotate(-1deg) scale(1.03)}}
 .voci{display:flex;flex-wrap:wrap;justify-content:center;gap:1.8cqw}
 .voci .primario{font-size:clamp(18px,3.4cqw,36px);min-height:max(52px,7cqw);padding:0 clamp(16px,3cqw,36px)}
 .vai-torneo{background:var(--corallo);color:#fff!important}.vai-online{background:#1f8fe0;color:#fff!important}
