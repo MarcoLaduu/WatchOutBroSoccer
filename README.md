@@ -1,13 +1,118 @@
-# WatchOut Bro Soccer
+<div align="center">
 
-Calcio 1 contro 1 a testoni con gli amici: partita veloce, torneo e sfida online con un link.
+# ⚽ WatchOut Bro Soccer
+
+**Calcio 1 contro 1 a testoni, con le facce degli amici.**
+Partita veloce, torneo e sfida online con un link. Dal browser, su PC e telefono.
+
+### [▶ Gioca adesso](https://marcoladuu.github.io/WatchOutBroSoccer/)
+
+![Menu principale](media/menu.jpg)
+
+</div>
+
+| Scegli chi sei e chi sfidi | Faccia a faccia prima del calcio d'inizio |
+|---|---|
+| ![Scelta dei giocatori](media/scelta.jpg) | ![Schermata VS](media/vs.jpg) |
+
+![In partita allo stadio](media/partita.jpg)
+
+---
+
+## Come si gioca
+
+- La partita dura **60 secondi** e vince chi segna di più.
+- In parità c'è il **golden gol**: 20 secondi in cui segna chi può. Se nessuno segna, perde chi ha la palla nella propria metà campo.
+- Il corpo para: una palla presa di fronte torna sempre in avanti.
+- **Tiro speciale:** la barra sotto il tuo nome si riempie col tempo e toccando la palla. Quando è piena premi Speciale, e il calcio successivo lo lancia. Uno speciale si para calciando al momento giusto.
+- **Scatto:** premi due volte di fila la stessa freccia. Dura un attimo, poi serve un secondo di pausa.
+- Calcia correndo in avanti per un **tiro teso**, indietreggiando per un **pallonetto**.
+
+### Comandi
+
+| | Tastiera | Telefono | Controller |
+|---|---|---|---|
+| Correre | <kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd> | frecce in basso a sinistra | levetta o croce |
+| Scatto | <kbd>←</kbd><kbd>←</kbd> o <kbd>→</kbd><kbd>→</kbd> | due tocchi sulla freccia | dorsali |
+| Saltare | <kbd>↑</kbd> o <kbd>W</kbd> | **Salto** | A |
+| Calciare | <kbd>Spazio</kbd> o <kbd>J</kbd> | **Calcio** | X |
+| Tiro speciale | <kbd>↓</kbd>, <kbd>S</kbd> o <kbd>K</kbd> | **Speciale** | Y |
+| Pausa | <kbd>Esc</kbd> o <kbd>P</kbd> | tasto in alto a sinistra | Start |
+
+Sul telefono il gioco va a schermo intero e si gioca in orizzontale. Se il telefono resta in verticale, la pagina si gira da sola.
+
+## Modalità
+
+**Partita veloce:** scegli te, l'avversario (o "A caso"), la difficoltà del computer (facile, normale, difficile) e il campo.
+
+**Torneo:** 10 iscritti, 4 turni (preliminare, quarti, semifinale, finale), ognuno su un campo diverso, con la finale allo stadio. Il computer diventa più forte a ogni turno. Se vieni eliminato hai un ripescaggio. Il torneo si salva e lo riprendi quando vuoi.
+
+**Sfida un amico:** crei una sfida, mandi il link e l'amico entra dal suo telefono o PC. Funziona anche da reti diverse, per esempio Wi-Fi di casa contro 4G. Il campo lo sceglie chi invita. Dovete avere la stessa versione del gioco: se non entra, ricaricate la pagina tutti e due.
+
+## I personaggi
+
+Dieci amici, con le stesse caratterizzazioni, statistiche e frasi di *WatchOut Bro Fighters*. Ognuno ha velocità, salto e potenza diversi e un suo tiro speciale.
+
+| Personaggio | Tiro speciale | Cosa fa |
+|---|---|---|
+| **Bro** | Meta! | Carica lenta che travolge tutto: servono due parate per fermarla. |
+| **Il Doc** | Siringa | Chi la prende in pieno si addormenta per 2 secondi. |
+| **Doc Lady** | Ctrl+Z | Se la parano, la palla torna indietro e riparte più veloce. |
+| **Sergente Argus** | Ordine del Sergente | Le sue urla spingono indietro chi difende. |
+| **Socio Spritzu** | Flash | Abbaglia tutti: la palla sparisce e riappare vicino alla porta. |
+| **Broddoris** | Tre luci bianche | Solleva la palla come un bilanciere e la schianta in porta. |
+| **Brodi J** | Ancora una! | La palla avanza a ripetizioni, come in palestra. |
+| **Il Pavone** | Ruota | Una coda enorme copre la visuale davanti alla porta. |
+| **Mc** | Il re del calcetto | Tre tiri uno dopo l'altro: quello buono è l'ultimo, d'oro. |
+| **Ste** | Sì fratello... NO. | La palla arriva piano piano, poi scatta di colpo. |
+
+## I campi
+
+🏖️ **Mare** · 🏋️ **Palestra** · ❄️ **Neve** · 🏟️ **Stadio**, oppure **A caso**.
+
+## Opzioni
+
+Dall'ingranaggio nel menu: audio, musica, vibrazione (telefono e controller) e schermo intero, più il riepilogo dei comandi.
+
+---
+
+## Per chi ci mette le mani
+
+Fatto con [Phaser 4](https://phaser.io/) e [Vite](https://vite.dev/). L'online usa [PeerJS](https://peerjs.com/): i due dispositivi si collegano direttamente, oppure passano da un server TURN quando sono su reti diverse.
 
 ```bash
-npm install      # la prima volta
-npm run dev      # prova sul PC
-npm run dev:rete # prova anche dal telefono sulla stessa Wi-Fi
-npm test         # controlla torneo, online ed equilibrio
-npm run deploy   # pubblica: build in docs/, commit e push
+npm install       # la prima volta
+npm run dev       # prova sul PC
+npm run dev:rete  # prova anche dal telefono, sulla stessa Wi-Fi
+npm test          # controlla torneo, online ed equilibrio delle partite
+npm run deploy    # pubblica: build in docs/, commit e push
 ```
 
-GitHub Pages: Settings, Pages, Deploy from a branch, ramo `main`, cartella `/docs`.
+`npm run deploy -- "messaggio"` usa un messaggio di commit tuo. Pubblicazione su GitHub Pages: *Settings → Pages → Deploy from a branch*, ramo `main`, cartella `/docs`.
+
+### Dove sta cosa
+
+| File | Cosa contiene |
+|---|---|
+| `src/partita.js` | Regole, fisica, tiri speciali e computer. Niente grafica. Le manopole del ritmo sono in `REG`. |
+| `src/scena.js` | La scena Phaser che disegna la partita. |
+| `src/disegni.js` | Personaggi e porte. Le facce sono in `src/facce/<id>-{ok,calcio,stun}.webp`. |
+| `src/campi.js` | I quattro campi, solo scenografia. |
+| `src/main.js` | Menu, schermate, tastiera, touch, vibrazione, HUD. |
+| `src/torneo.js` | Regole del torneo. |
+| `src/net.js`, `src/turn.js` | Sfida online e server TURN. |
+| `src/suoni.js` | Effetti sonori sintetizzati e musica. |
+| `src/pad.js` | Controller, in partita e nei menu. |
+| `public/musica/` | `menu.mp3` e `partita.mp3`, in loop. Se mancano, si gioca in silenzio. |
+| `test/` | Simulazioni: equilibrio, torneo, online. |
+
+### Due regole da non rompere
+
+- **L'online si scambia solo i tasti premuti**, quindi `partita.js` deve dare gli stessi numeri su ogni dispositivo: niente `Math.random`, `Math.sin` o `Math.hypot` nelle regole (c'è un generatore casuale con seme). `npm test` lo verifica giocando 24 partite su due copie con rete simulata.
+- **Se cambi le regole** (`REG`, fisica, speciali), rilancia `npm test` per controllare gol medi ed equilibrio fra i personaggi, e alza `VERSIONE` in `src/net.js`, così chi ha la versione vecchia non entra in una sfida sfasata.
+
+---
+
+<div align="center">
+<sub>Progetto privato, fatto per giocare con gli amici. 🍻</sub>
+</div>
