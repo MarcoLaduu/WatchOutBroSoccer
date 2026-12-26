@@ -1,5 +1,6 @@
 :root{color-scheme:light;--ink:#2b1a1d;--mare:#0d6a94;--notte:#0a4a6b;--sole:#ffd23f;--corallo:#ff5a3c;--tit:"Lilita One","Arial Black",sans-serif}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:manipulation}
+.gioca:not(.pausa):not(.fine) *{touch-action:none}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#082f45;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:14px;min-height:44px;background:#fff}
@@ -36,8 +37,9 @@ body:not(.menu):not(.gioca) #palco,body:not(.menu) #testata,.menu #hud,body:not(
 .tondo{position:absolute;top:2cqw;right:2cqw;width:max(52px,6cqw);height:max(52px,6cqw);padding:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
 .tondo svg{width:55%;height:auto}
 
-#opzioni{position:absolute;inset:0;bottom:max(0px,calc(100% - 100cqh));margin:auto;width:min(94cqw,640px);height:fit-content;max-height:94%;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:14px 20px 18px;text-align:center;z-index:5}
-#opzioni h2{margin:0 0 10px;font-size:clamp(24px,4.5cqw,38px)}
+#opzioni,#guida{position:absolute;inset:0;bottom:max(0px,calc(100% - 100cqh));margin:auto;width:min(94cqw,640px);height:fit-content;max-height:94%;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:14px 20px 18px;text-align:center;z-index:5}
+#opzioni h2,#guida h2{margin:0 0 10px;font-size:clamp(24px,4.5cqw,38px)}
+#guida{z-index:6}#guida p{margin:0 0 8px;line-height:1.3}#guida ol{text-align:left;line-height:1.35;margin:0 0 12px;padding-left:24px}#guida li{margin-bottom:6px}
 .btn-opz{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 
 #aiuto{text-align:left;font-size:15px;line-height:1.35;margin:12px 0 14px}#aiuto p{margin:0 0 8px}

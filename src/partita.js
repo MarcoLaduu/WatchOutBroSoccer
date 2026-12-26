@@ -51,9 +51,12 @@ export function nuovaPartita(a, b, durata = 60, seme = 1) {
   return S;
 }
 
+const ARMA = 4; // secondi in cui lo speciale attivato aspetta il tocco
+
+// Chi aveva lo speciale attivato e non ancora lanciato lo ritrova attivo dopo il gol.
 function rimetti(S, verso) {
   const { W, T } = CAMPO;
-  S.p.forEach((p, i) => Object.assign(p, { x: W * (i ? 1 - REG.via : REG.via), y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: 0, tocco: 0, scatto: 0, sriposo: 0, sdir: 0, terra: true }));
+  S.p.forEach((p, i) => Object.assign(p, { x: W * (i ? 1 - REG.via : REG.via), y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: p.arma > 0 ? ARMA : 0, tocco: 0, scatto: 0, sriposo: 0, sdir: 0, terra: true }));
   S.b = { x: W / 2, y: 190, vx: verso * 90, vy: 0, r: RB, rot: 0, sp: null, inv: false, ultimo: -1 };
   S.proj = []; S.piume = null; S.fermo = 0;
 }
@@ -134,8 +137,8 @@ function chiudi(S) {
 
 function muovi(S, p, c, attivo) {
   const { T } = CAMPO, A = amico(p.id);
-  for (const k of ['stun', 'sonno', 'k', 'kcd', 'arma', 'tocco', 'scatto', 'sriposo']) p[k] = Math.max(0, p[k] - STEP);
-  if (attivo) ricarica(p, STEP / REG.carica);
+  for (const k of ['stun', 'sonno', 'k', 'kcd', 'tocco', 'scatto', 'sriposo']) p[k] = Math.max(0, p[k] - STEP);
+  if (attivo) { ricarica(p, STEP / REG.carica); p.arma = Math.max(0, p.arma - STEP); }
   const ok = !bloccato(p);
   const vai = ok ? (c.r ? 1 : 0) - (c.l ? 1 : 0) : 0;
   p.vx += (vai * 345 * A.vel - p.vx) * (p.terra ? .25 : .14);
@@ -144,7 +147,7 @@ function muovi(S, p, c, attivo) {
   if (p.scatto > 0) { if (ok) p.vx = p.sdir * 1020 * A.vel; else p.scatto = 0; }
   p.dir = vai;
   if (ok && c.j && p.terra) { p.vy = -800 * A.salto; p.terra = false; S.ev.push({ e: 'salto', x: p.x, y: p.y }); }
-  if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = 4; p.k = 0; p.kcd = 0; c = { ...c, k: true }; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
+  if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = ARMA; p.k = 0; p.kcd = 0; c = { ...c, k: true }; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
   if (ok && c.k && p.kcd <= 0) { p.k = .24; p.kcd = .34; p.colpito = p.spinto = false; S.ev.push({ e: 'calcio', i: p.i, x: p.x }); }
   p.vy += 2150 * STEP;
   p.kb *= .9;
@@ -155,6 +158,13 @@ function muovi(S, p, c, attivo) {
   if (p.k > .06 && !p.spinto && dd > 0 && dd < 92 && Math.abs(o.y - p.y) < 70) {
     p.spinto = true; o.kb = p.d * 480; S.ev.push({ e: 'spinta', x: o.x, y: o.y - 50 });
   }
+}
+
+// Speciale attivato: parte al primo contatto con la palla, di piede, di testa o di corpo.
+function innesca(S, p) {
+  p.arma = 0; p.en = 0; p.tocco = .25; S.b.ultimo = p.i;
+  S.fase = 'cut'; S.ft = .95; S.cut = p.i;
+  S.ev.push({ e: 'speciale', i: p.i });
 }
 
 function muoviPalla(S, dt) {
@@ -184,11 +194,9 @@ function muoviPalla(S, dt) {
   for (const p of [S.p[S.giro | 0], S.p[1 - (S.giro | 0)]]) {
     const A = amico(p.id), f = piede(p);
     if (p.k > .06 && !p.colpito && dist(B.x - f.x, B.y - f.y) < 62) {
-      p.colpito = true; p.tocco = .25; B.ultimo = p.i;
-      if (p.arma > 0) {
-        p.arma = 0; p.en = 0; S.fase = 'cut'; S.ft = .95; S.cut = p.i;
-        S.ev.push({ e: 'speciale', i: p.i }); return;
-      }
+      p.colpito = true;
+      if (p.arma > 0) return innesca(S, p);
+      p.tocco = .25; B.ultimo = p.i;
       const av = p.dir * p.d; // avanti = tiro teso, indietro = pallonetto
       B.vx = p.d * (REG.tiro * A.pot - (av < 0 ? 260 : 0)) + p.vx * .35;
       B.vy = (av > 0 ? -250 : av < 0 ? -720 : -430) - (B.y < p.y - 60 ? -160 : 0) + p.vy * .2;
@@ -199,6 +207,7 @@ function muoviPalla(S, dt) {
     for (const [cy, r] of [[-66, 46], [-22, 26]]) {
       const ex = B.x - p.x, ey = B.y - (p.y + cy), d = dist(ex, ey) || .01, m = r + B.r;
       if (d >= m) continue;
+      if (p.arma > 0 && !bloccato(p)) return innesca(S, p);
       let nx = ex / d, ny = ey / d;
       // palla a terra sotto il bordo della testa: la spinta verso il basso la schiaccerebbe sul prato e resterebbe
       // più lenta di chi corre, incollata davanti a lui. La spingiamo solo in orizzontale, come fa il corpo.

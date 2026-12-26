@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <title>WatchOut Bro Soccer</title>
 <meta name="claude:search" content="Gioco di calcio 1 contro 1 con testoni cartoon su un campetto in riva al mare, simile a Head Soccer. Si sceglie tra 10 personaggi, ognuno con un tiro speciale, e si gioca una partita da 60 secondi contro il computer, un torneo a eliminazione o una sfida online su invito. Funziona con tastiera o pulsanti touch.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WOB Soccer">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0d2054">
 <meta property="og:title" content="WatchOut Bro Soccer">
@@ -32,12 +36,16 @@
     <div id="opzioni" role="dialog" aria-labelledby="o-titolo" hidden><h2 id="o-titolo">Opzioni</h2>
       <div class="btn-opz"><button id="muto" type="button" class="secondario"></button><button id="musica" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button></div>
       <div id="aiuto">
-        <p class="solo-touch">Premi Speciale quando la barra è piena, poi Calcio per lanciarlo.</p>
-        <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> tiro speciale, a barra piena</p>
+        <p class="solo-touch">Premi Speciale quando la barra è piena, poi tocca la palla per lanciarlo.</p>
+        <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> tiro speciale, a barra piena: parte appena tocchi la palla</p>
         <p>Due colpi veloci sulla stessa freccia fanno uno scatto. Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto. In parità c'è il golden gol: se dopo 20 secondi nessuno segna, perde chi ha la palla nella propria metà.</p>
         <p class="no-touch">Con il controller: levetta o croce per correre, A salta, X calcia, Y tiro speciale, dorsali per lo scatto.</p>
       </div>
       <button id="chiudi-opz" type="button" class="primario">Fatto</button></div>
+    <div id="guida" role="dialog" aria-labelledby="g-titolo" hidden><h2 id="g-titolo">Gioca a schermo intero</h2>
+      <p>Su iPhone le barre di Safari spariscono solo aprendo il gioco dalla schermata Home. Si fa una volta sola:</p>
+      <ol><li>In Safari tocca <b>Condividi</b>, il quadrato con la freccia in su. Se non lo vedi, è dentro i tre puntini <b>•••</b></li><li>Scegli <b>Aggiungi alla schermata Home</b>. Se c'è, lascia acceso <b>Apri come app web</b></li><li>Apri il gioco dalla nuova icona e gira il telefono in orizzontale</li></ol>
+      <button id="chiudi-guida" type="button" class="primario">Ho capito</button></div>
     <div id="pannello" role="dialog" aria-labelledby="p-titolo" hidden><canvas id="p-testa" width="240" height="240"></canvas><div><h2 id="p-titolo"></h2><p id="p-testo"></p><div id="p-btn"></div></div></div>
   </section>
   <div id="tocchi" aria-label="Comandi touch">

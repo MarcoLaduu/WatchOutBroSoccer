@@ -125,6 +125,9 @@ $('tocchi').addEventListener('pointerdown', e => { e.preventDefault(); try { e.t
 addEventListener('pointermove', e => { if (dita.has(e.pointerId)) dito(e); });
 addEventListener('pointerup', via); addEventListener('pointercancel', via);
 $('tocchi').addEventListener('contextmenu', e => e.preventDefault());
+// iPhone: niente zoom col doppio tocco (anche fuori dai tasti) o con due dita durante la partita. Gli altri pulsanti restano cliccabili.
+document.addEventListener('touchend', e => { if (modo === 'gioca' && e.cancelable && (e.target.closest?.('#tocchi') || !e.target.closest?.('button,a,input'))) e.preventDefault(); }, { passive: false });
+for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => { if (modo === 'gioca') e.preventDefault(); }, { passive: false });
 if (matchMedia('(pointer: coarse)').matches) B.classList.add('touch');
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') B.classList.add('touch'); }, { passive: true });
 
@@ -136,7 +139,7 @@ const giraPad = () => { leggiPad({
   primo: () => { B.classList.add('pad'); aggiorna(); }, perso: () => { B.classList.remove('pad'); azzera(); if (modo === 'gioca' && !sfida.rete) pausa(); },
 }); requestAnimationFrame(giraPad); };
 
-function indietro() { if (!$('opzioni').hidden) opzioni(false); else if (modo === 'scelte') demo(); else if (modo === 'torneo' || modo === 'lobby') demo2(); }
+function indietro() { if (!$('guida').hidden) guida(false); else if (!$('opzioni').hidden) opzioni(false); else if (modo === 'scelte') demo(); else if (modo === 'torneo' || modo === 'lobby') demo2(); }
 
 // vibrazione: telefono (dove il browser la permette) e controller
 const puoVibrare = () => (!!navigator.vibrate && matchMedia('(pointer: coarse)').matches) || padAttivo();
@@ -196,14 +199,14 @@ function hud(S) {
   set('t', S.golden ? 'Golden ' + Math.ceil(S.tg ?? 0) : Math.ceil(S.tempo) + '', v => { $('tempo').textContent = v; $('tempo').classList.toggle('corto', S.golden ? S.tg <= 8 : S.tempo <= 10); });
   S.p.forEach((q, i) => {
     set('e' + i, Math.round(q.en * 100), v => { $('g' + i).querySelector('u').style.width = v + '%'; if (i === mio()) $('spec').style.setProperty('--p', v + '%'); });
-    set('s' + i, q.arma > 0 ? 'Calcia!' : q.en >= 1 ? 'Speciale pronto' : '', v => { $('g' + i).classList.toggle('pronto', !!v); if (i === mio()) { $('spec').classList.toggle('pronto', !!v); } });
+    set('s' + i, q.arma > 0 ? 'Tocca la palla!' : q.en >= 1 ? 'Speciale pronto' : '', v => { $('g' + i).classList.toggle('pronto', !!v); if (i === mio()) { $('spec').classList.toggle('pronto', !!v); } });
   });
 }
 function avviso(s, ms = 1100) { const e = $('avviso'); e.hidden = true; void e.offsetWidth; e.textContent = s; e.hidden = false; clearTimeout(avviso.t); avviso.t = setTimeout(() => { e.hidden = true; }, ms); }
 function evento(e, S) {
   if (e.e === 'calcio' && e.i === mio()) buf.k = 0;
   if (e.e === 'dash' && e.i === mio()) buf.d = 0;
-  if (e.e === 'arma' && e.i === mio()) avviso('Calcia la palla!', 900);
+  if (e.e === 'arma' && e.i === mio()) avviso('Tocca la palla!', 900);
   if (e.e === 'fischio' && S.tempo > 59.9) avviso('Via!', 700);
   if (e.e === 'golden') avviso('Golden gol: chi segna vince', 1900);
   if (e.e === 'ultimi') avviso('Via la palla!', 1100);
@@ -360,19 +363,22 @@ $('musica').onclick = () => { st.musica = !st.musica; aggiorna(); };
 $('vibra').onclick = () => { st.vibra = !st.vibra; aggiorna(); if (st.vibra) { try { if (B.classList.contains('touch')) navigator.vibrate?.(60); } catch {} vibraPad(150, .6); } };
 // ---------- schermo intero ----------
 // Telefono: a ogni tocco, se non siamo a schermo intero, lo chiediamo e blocchiamo l'orizzontale (dove il browser lo permette:
-// su iPhone no, lì ci pensa il CSS ruotando la pagina). Computer: non serve, la pagina riempie già la finestra; resta il pulsante nelle opzioni.
+// su iPhone no: il CSS ruota la pagina e la guida spiega come aprire il gioco dalla schermata Home, unico modo per togliere le barre). Computer: non serve, la pagina riempie già la finestra; resta il pulsante nelle opzioni.
+const iphone = /iPhone|iPod/.test(navigator.userAgent), daHome = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
+const guida = si => { $('guida').hidden = !si; };
+$('chiudi-guida').onclick = () => guida(false);
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 async function intero() {
   const d = document.documentElement, chiedi = d.requestFullscreen?.bind(d) || d.webkitRequestFullscreen?.bind(d);
-  if (fsEl() || !chiedi) return;
+  if (iphone || fsEl() || !chiedi) return;
   try { await chiedi({ navigationUI: 'hide' }); } catch { return; }
   try { await screen.orientation?.lock?.('landscape'); } catch {}
 }
 addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') intero(); }, true);
 const cambiaFs = () => { $('intero').textContent = fsEl() ? 'Esci da schermo intero' : 'Schermo intero'; if (!fsEl() && modo === 'gioca' && !sfida.rete) pausa(); };
 document.addEventListener('fullscreenchange', cambiaFs); document.addEventListener('webkitfullscreenchange', cambiaFs);
-$('intero').onclick = async () => { if (fsEl()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else intero(); };
-if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('intero').hidden = true;
+$('intero').onclick = async () => { if (iphone) { opzioni(false); guida(true); } else if (fsEl()) { try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else intero(); };
+if (iphone ? daHome : !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('intero').hidden = true;
 
 aggiorna();
 const px = Math.min(2, Math.max(1, Math.max($('campo').clientWidth, Math.min(innerWidth, innerHeight * 2)) * (devicePixelRatio || 1) / 1200));
@@ -381,6 +387,6 @@ if (import.meta.env?.DEV || location.hash === '#prova') window.gioco = gioco;
 gioco.events.once('pronta', s => {
   const hot = window.claude?.hot; scena = s; B.classList.remove('carica'); giraPad();
   hot?.snapshot?.(() => ({ st, T, sfida, tab: modo === 'torneo', S: modo === 'gioca' || modo === 'pausa' ? scena.S : null }));
-  const via = d => { if (d?.st) { st = d.st; aggiorna(); } if (d?.T) T = d.T; if (d?.S) { inizia(d.S, d.sfida); pausa(); } else { demo(); if (invito()) return; if (d?.tab && T) tabellone(); } };
+  const via = d => { if (d?.st) { st = d.st; aggiorna(); } if (d?.T) T = d.T; if (d?.S) { inizia(d.S, d.sfida); pausa(); } else { demo(); if (invito()) return; if (iphone && !daHome) guida(true); if (d?.tab && T) tabellone(); } };
   hot?.ready ? hot.ready(via) : via(hot?.data);
 });

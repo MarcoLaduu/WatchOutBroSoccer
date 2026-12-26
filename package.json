@@ -5,7 +5,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/torneo.mjs && node test/online.mjs && node test/simula.mjs",
+    "test": "node test/speciale.mjs && node test/torneo.mjs && node test/online.mjs && node test/simula.mjs",
     "dev:rete": "vite --host",
     "deploy": "node scripts/deploy.js"
   },
