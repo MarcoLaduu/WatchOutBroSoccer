@@ -27,6 +27,7 @@ const S = {
   ultimi: () => [784, 784, 1046].forEach((f, i) => tono(f, f, .1, .22, 'square', i * .14)),
   fischio: () => { for (const q of [0, .05, .1, .15]) tono(2350, 2200, .06, .14, 'square', q); }, golden: () => [523, 659, 784, 1046].forEach((f, i) => tono(f, f, .22, .25, 'triangle', i * .1)),
   tic: () => tono(1500, 1150, .035, .07, 'triangle'), scegli: () => [660, 880, 1320].forEach((f, i) => tono(f, f, .12, .16, 'triangle', i * .055)),
+  contrattacco: () => { tono(1200, 300, .18, .4, 'square'); tono(95, 34, .5, .8); rumore(.5, .6, 500, 3600, .05, .2); [523, 784, 1046].forEach((f, i) => tono(f, f, .28, .22, 'sawtooth', .12 + i * .08)); },
   vs: () => { rumore(.35, .35, 400, 2600); tono(120, 38, .45, .8, 'square', .32); rumore(.35, .6, 1400, 160, .32); [392, 523, 659].forEach((f, i) => tono(f, f, .3, .14, 'triangle', .45 + i * .07)); },
   gol: () => { rumore(1.9, .7, 700, 1000, 0, .15); [523, 659, 784].forEach((f, i) => tono(f, f, .3, .22, 'triangle', i * .09)); }, fine: () => { for (const q of [0, .3, .6]) tono(2350, 2150, q === .6 ? .6 : .2, .16, 'square', q); rumore(2.2, .5, 600, 900, .4, .2); },
 };

@@ -19,6 +19,12 @@
 #cut.lato1{flex-direction:row-reverse;text-align:right;animation-name:entra1}
 #cut canvas{height:125%;flex:none}#cut.lato1 canvas{transform:scaleX(-1)}
 #cut div{display:grid}#cut b{font-size:clamp(26px,8cqw,96px)}#cut b,#cut span{-webkit-text-stroke:clamp(4px,.9cqw,11px) var(--ink);paint-order:stroke fill}#cut span{font-size:clamp(15px,3cqw,36px);color:var(--sole)}
+/* contrattacco: fascia infuocata con le linee di velocità, dal lato di chi respinge */
+#cut.contro{background:linear-gradient(90deg,#ff3d1f,#ffb013);animation-duration:.16s}
+#cut.contro::before{content:'';position:absolute;inset:0 -46cqw;z-index:-1;background:repeating-linear-gradient(100deg,rgba(255,246,194,.55) 0 1cqw,transparent 1cqw 5cqw,rgba(43,26,29,.16) 5cqw 6.4cqw,transparent 6.4cqw 11cqw);animation:linee .3s linear infinite}
+#cut.contro.lato1{background:linear-gradient(270deg,#ff3d1f,#ffb013)}#cut.contro.lato1::before{animation-direction:reverse}
+#cut.contro b{font-size:clamp(24px,7.4cqw,90px);color:#fff6c2;animation:colpo .28s cubic-bezier(.3,1.8,.5,1) .08s both}
+@keyframes linee{to{transform:translateX(44.68cqw)}}@keyframes colpo{from{scale:2.2;opacity:0}}
 @keyframes entra{from{translate:-100% 0}}@keyframes entra1{from{translate:100% 0}}
 #pannello{position:absolute;inset:0;bottom:max(0px,calc(100% - 100cqh));margin:auto;width:min(92cqw,560px);height:fit-content;max-height:100%;overflow:auto;display:flex;align-items:center;gap:14px;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:14px 20px;z-index:4}
 #pannello canvas{width:clamp(70px,20cqw,130px);flex:none}#pannello h2{margin:0;font-size:clamp(26px,6cqw,42px)}#pannello p{margin:4px 0 10px}#pannello>div{flex:1}

@@ -11,6 +11,7 @@ export function scossa(e, S) {
   if (e.e === 'tiro' && S.b.ultimo === io) vibra(18, .3);
   if (e.e === 'palo') vibra(25, .3);
   if (e.e === 'parata') vibra(e.i === io ? 60 : 30, .7);
+  if (e.e === 'contrattacco') vibra(e.i === io ? [40, 30, 120] : 80, 1);
   if (e.e === 'lancio') vibra(45, .6);
   if (e.e === 'botta') vibra(90, 1);
   if (e.e === 'gol') vibra(e.chi === io ? [60, 50, 60, 50, 140] : 160, .9);

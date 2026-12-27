@@ -61,7 +61,7 @@ function evento(e, S) {
   if (e.e === 'ultimi') avviso('Via la palla!', 1100);
   scossa(e, S);
   if (e.e === 'gol') avviso(e.chi === mio() ? 'Gol!' : `Gol di ${amico(S.p[e.chi].id).nome}`, 1700);
-  if (e.e === 'speciale') { const a = amico(S.p[e.i].id), c = $('cut'); c.hidden = true; void c.offsetWidth; c.className = 'lato' + e.i; c.style.setProperty('--c', a.col); c.querySelector('b').textContent = a.tiro; c.querySelector('span').textContent = a.nome; ritratto(c.querySelector('canvas'), a.id, 'calcio'); c.hidden = false; }
+  if (e.e === 'speciale' || e.e === 'contrattacco') { const contro = e.e === 'contrattacco', a = amico(S.p[e.i].id), c = $('cut'); c.hidden = true; void c.offsetWidth; c.className = 'lato' + e.i; c.style.setProperty('--c', a.col); c.classList.toggle('contro', contro); c.querySelector('b').textContent = contro ? 'Contrattacco!' : a.tiro; c.querySelector('span').textContent = a.nome; ritratto(c.querySelector('canvas'), a.id, 'calcio'); c.hidden = false; }
   if (e.e === 'lancio') $('cut').hidden = true;
   if (e.e === 'fine') stato.timer = setTimeout(() => finita(S), 1500);
 }

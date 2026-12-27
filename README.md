@@ -24,7 +24,8 @@ Partita veloce, torneo e sfida online con un link. Dal browser, su PC e telefono
 - La partita dura **60 secondi** e vince chi segna di più.
 - In parità c'è il **golden gol**: 20 secondi in cui segna chi può. Se nessuno segna, perde chi ha la palla nella propria metà campo.
 - Il corpo para: una palla presa di fronte torna sempre in avanti.
-- **Tiro speciale:** la barra sotto il tuo nome si riempie col tempo e toccando la palla. Quando è piena premi Speciale: per 3 secondi ti avvolge un'aura dorata, e se tocchi la palla (piede, testa o corpo) parte la mossa. Se l'aura scade, la barra torna a zero. Se nel frattempo c'è un gol, alla ripresa l'aura riparte piena. Uno speciale si para calciando al momento giusto.
+- **Tiro speciale:** la barra sotto il tuo nome si riempie col tempo e toccando la palla. Quando è piena premi Speciale: per 3 secondi ti avvolge un'aura dorata, e se tocchi la palla (piede, testa o corpo) parte la mossa. Se l'aura scade, la barra torna a zero. Se nel frattempo c'è un gol, alla ripresa l'aura riparte piena. Vola sempre dritto, all'altezza a cui tocchi la palla (mai sopra la traversa).
+- **Parata e contrattacco:** uno speciale si para calciando. Se calci al momento esatto parte il **Contrattacco**: la mossa torna indietro in fiamme, e l'avversario può rispedirtela a sua volta.
 - **Scatto:** premi due volte di fila la stessa freccia. Dura un attimo, poi serve un secondo di pausa.
 - Calcia correndo in avanti per un **tiro teso**, indietreggiando per un **pallonetto**.
 
