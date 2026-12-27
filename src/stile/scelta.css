@@ -1,0 +1,50 @@
+/* scelta dei giocatori */
+#scelte{max-width:calc(1120px * var(--z,1));margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));color:#fff}
+#barra{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:10px 16px 12px;background:var(--mare);box-shadow:0 6px 10px -6px rgba(0,0,0,.35)}
+#barra h2{flex:1;margin:0;text-align:center;font-size:clamp(20px,3cqw,32px)}
+#barra .secondario{min-height:48px;font-size:17px;color:var(--ink)}#via{color:var(--ink);font-size:24px;min-height:52px}
+#sfida{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.per-torneo #sfida{grid-template-columns:minmax(0,560px);justify-content:center}.per-torneo #scelta-lui,.per-torneo #scelta-campo{display:none}
+#sfida>button{position:relative;display:flex;align-items:center;gap:12px;text-align:left;background:var(--c);color:#fff;padding:14px;border-radius:22px;border-width:4px;opacity:.82}
+#sfida>button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 5px var(--sole)}
+#sfida em{position:absolute;top:-13px;left:18px;background:var(--ink);font-style:normal;font-weight:800;font-size:14px;padding:2px 12px;border-radius:99px}
+#sfida canvas{width:min(38%,170px);flex:none}#scelta-lui canvas{transform:scaleX(-1)}
+#sfida>button>div{flex:1}#sfida b{display:block;font-size:clamp(20px,3.4cqw,34px)}#sfida b,#sfida strong,#sfida p,.barre{text-shadow:0 1px 0 rgba(43,26,29,.75),0 0 4px rgba(43,26,29,.55)}
+#sfida strong{color:#fff3b8;font-size:17px}#sfida p{margin:2px 0 8px;font-size:15px;line-height:1.3}
+.barre{display:grid;gap:3px}.barre i{display:grid;grid-template-columns:70px 1fr;align-items:center;font-style:normal;font-size:13px}.barre s{height:9px;border-radius:9px;background:rgba(43,26,29,.45);overflow:hidden}.barre u{display:block;height:100%;background:#fff}
+#scelte h2{font-size:24px;margin:24px 0 10px}#scelte #barra h2{margin:0}
+.rosa{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+.rosa button{position:relative;background:var(--c);padding:4px 2px 7px;display:grid;justify-items:center;gap:0;color:#fff;font-weight:800;font-size:13px;line-height:1.1}
+.rosa canvas{width:88%;max-width:92px}.rosa span{background:var(--ink);border-radius:8px;padding:3px 7px}
+.rosa [aria-pressed=true]{box-shadow:0 0 0 5px var(--sole)}
+.rosa em{position:absolute;top:-9px;right:-6px;font:400 17px var(--tit);display:flex;align-items:center;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}.rosa em svg{width:26px}
+#avvio{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:8px 0 0}#avvio h2{margin:16px 0 0}
+#livelli{display:flex;color:var(--ink);margin-top:16px}#livelli button{border-radius:0;margin-left:-3px;padding:4px 18px;font-weight:800;min-height:48px}#livelli button:first-child{border-radius:14px 0 0 14px;margin:0}#livelli button:last-child{border-radius:0 14px 14px 0}#livelli [aria-pressed=true]{background:var(--ink);color:#fff}
+#campi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;color:var(--ink)}#campi button{padding:0;overflow:hidden;display:grid;font-weight:800;line-height:1.1;border-radius:16px}
+#campi canvas,#campi i{display:block;width:100%;aspect-ratio:2;border-bottom:3px solid var(--ink)}#campi i{display:grid;place-items:center;background:var(--sole);font:400 clamp(28px,5cqw,54px) var(--tit)}#campi span{padding:6px 2px 7px;font-size:15px}
+#campi [aria-pressed=true]{box-shadow:0 0 0 5px var(--sole)}
+@container app (max-width:940px){.rosa{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@container app (max-width:640px){#sfida{gap:10px}#sfida>button{flex-direction:column;align-items:flex-start;padding:16px 10px 10px;gap:2px}#sfida canvas{width:min(74%,130px);align-self:center}.barre i{grid-template-columns:62px 1fr}#livelli{width:100%}#livelli button{flex:1;padding:4px 6px}.rosa{gap:7px}.rosa button{font-size:11px;padding-bottom:5px}.rosa span{padding:3px 2px;background:none}
+  #campi{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#campi span{font-size:13px}#campi button:last-child{grid-column:span 2;grid-template-rows:1fr auto}#campi button:last-child i{aspect-ratio:auto;height:100%}}
+/* telefono in orizzontale: poco spazio in altezza, schede dei giocatori compatte */
+@container app (max-height:500px){#barra{padding:6px 16px 8px;margin-bottom:12px}#sfida canvas{width:min(26%,110px)}#sfida p{display:none}#scelte h2{font-size:20px;margin:16px 0 8px}}
+/* scelta viva: sfondo nei colori dei due giocatori, facce che respirano e saltano, avversario a caso */
+#scelte{isolation:isolate}
+/* su monitor grandi la scelta si ingrandisce tutta insieme (--z da schermate/comune.js); lo sfondo resta a misura di schermo */
+#scelte>:not(#fondo){zoom:var(--z,1)}
+#fondo{position:sticky;top:0;height:0;z-index:-1;pointer-events:none}
+#fondo i{position:absolute;top:0;left:calc(50% - 50cqw);width:100cqw;height:100cqh;overflow:hidden;background-color:var(--c1,var(--mare));transition:background-color .4s}
+#fondo i::after{content:'';position:absolute;inset:0 -30% 0 52%;transform:skewX(-14deg);background-color:var(--c2,var(--mare));border-left:8px solid var(--sole);transition:background-color .4s}
+#fondo i::before{content:'';position:absolute;inset:-60%;z-index:1;background:repeating-linear-gradient(104deg,rgba(255,255,255,.07) 0 34px,transparent 34px 68px),rgba(8,30,48,.5);animation:strisce 4s linear infinite}
+@keyframes strisce{to{transform:translate(66px,16.5px)}}
+.per-torneo #fondo i::after{display:none}
+#sfida canvas{animation:respira 2.6s ease-in-out infinite alternate}#scelta-lui canvas{animation-delay:-1.3s}
+@keyframes respira{from{translate:0 2%;rotate:-2deg}to{translate:0 -3%;rotate:2.5deg}}
+#sfida canvas.salta,.rosa canvas.salta{animation:salta .45s cubic-bezier(.3,1.8,.5,1)}
+@keyframes salta{from{scale:1.25 .72;translate:0 10%}}
+.rosa canvas{transition:rotate .15s,scale .15s}
+@media(hover:hover){.rosa button:hover canvas{rotate:-8deg;scale:1.1}}
+#chi-riga{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:24px 0 10px}#scelte #chi{margin:0}
+#caso{color:var(--ink);font-weight:800;padding:2px 16px 2px 8px;display:flex;align-items:center;gap:6px}#caso i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sole);border:2px solid var(--ink);font:400 20px var(--tit);font-style:normal}
+#caso[aria-busy=true] i{animation:gira .3s linear infinite}@keyframes gira{to{rotate:360deg}}
+@container app (max-height:500px){#chi-riga{margin:14px 0 8px}}

@@ -1,0 +1,11 @@
+/* L'app vive in un contenitore grande quanto lo schermo. Su telefono in verticale lo ruotiamo:
+   si gioca sempre in orizzontale. Le misure dentro usano cqw/cqh di questo contenitore, non della finestra. */
+main{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;container:app/size;background:var(--mare);overscroll-behavior:contain}
+@media(orientation:portrait) and (pointer:coarse){main{inset:auto;top:0;left:0;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}}
+.menu main,.gioca main{display:grid;place-items:center;overflow:hidden;background:#082f45}
+/* telefoni più lunghi di 2:1: il campo si allarga fino ai bordi e si taglia un po' di fondo (erba sotto la linea di terra, fino al 13%). */
+.menu #palco,.gioca #palco{align-self:start;margin-top:max(0px,calc((100cqh - 50cqw) / 2))}
+
+#palco{position:relative;width:min(100cqw,230cqh);aspect-ratio:2;container-type:inline-size;overflow:hidden;user-select:none;-webkit-user-select:none}
+#campo{position:absolute;inset:0}#campo canvas{display:block;width:100%!important;height:100%!important}
+body:not(.menu):not(.gioca) #palco,body:not(.menu) #testata,.menu #hud,body:not(.scelte) #scelte,body:not(.torneo) #tabella,body:not(.lobby) #lobby{display:none}

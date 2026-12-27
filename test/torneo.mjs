@@ -1,5 +1,5 @@
-import * as T from '../src/torneo.js';
-import { AMICI } from '../src/partita.js';
+import * as T from '../src/regole/torneo.js';
+import { AMICI } from '../src/regole/partita.js';
 const ok = (c, m) => { if (!c) throw Error(m); }; const coppe = {}; let vinti = 0; const N = 60;
 for (let n = 0; n < N; n++) {
   const io = AMICI[n % 10].id, t = T.nuovoTorneo(io, 'normale'); let g = 0;

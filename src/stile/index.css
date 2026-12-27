@@ -1,0 +1,12 @@
+/* Un file per area del gioco. L'ordine conta: a parità di peso vince la regola che viene dopo. */
+@import './base.css';             /* colori, caratteri, pulsanti */
+@import './struttura.css';        /* contenitore a schermo intero, campo, quale schermata si vede */
+@import './menu.css';             /* menu principale e caricamento */
+@import './opzioni.css';          /* opzioni, guida iPhone, aiuto */
+@import './partita.css';          /* punteggio, avvisi, tiro speciale, pannello di pausa e fine */
+@import './comandi.css';          /* tasti touch e controller */
+@import './scelta.css';           /* scelta di giocatori, livello e campo */
+@import './presentazione.css';    /* schermata VS */
+@import './schede.css';           /* parti in comune fra torneo e online */
+@import './torneo.css';           /* tabellone e premiazione */
+@import './online.css';           /* sfida un amico */

@@ -1,0 +1,29 @@
+/* tasti touch: bassi e larghi, attaccati al bordo in basso per coprire poco campo.
+   A sinistra due frecce, a destra tre tasti obliqui in fila: Speciale, Calcio, Salto.
+   --h è l'altezza: circa un quinto dello schermo, mai sotto 60 px; la larghezza tiene tutto su una riga. */
+#tocchi{display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.touch.gioca #tocchi{--h:clamp(60px,min(21cqh,9.5cqw),112px);display:flex;position:absolute;inset:auto 0 0;z-index:3;justify-content:space-between;align-items:flex-end;pointer-events:none;
+  padding:0 max(2.4cqh,env(safe-area-inset-right)) max(2.6cqh,env(safe-area-inset-bottom)) max(2.4cqh,env(safe-area-inset-left))}
+.pausa #tocchi,.fine #tocchi{visibility:hidden}
+#tocchi>div{display:flex;align-items:flex-end}
+#tocchi button{pointer-events:auto;touch-action:none;height:var(--h);min-height:0;padding:0}
+#tocchi .sx{gap:calc(var(--h)*.12)}
+.freccia{width:calc(var(--h)*1.55);height:calc(var(--h)*.82)!important;border:0;border-radius:0;background:none}
+.freccia svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.freccia path{fill:rgba(255,255,255,.5);stroke:var(--ink);stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 4px 0 rgba(43,26,29,.4))}
+.freccia.giu path{fill:var(--sole)}
+#tocchi .dx{gap:calc(var(--h)*.16);padding-right:calc(var(--h)*.12)}
+#tocchi .dx button{width:calc(var(--h)*1.6);transform:skewX(-14deg);border:4px solid var(--ink);border-radius:12px;background:rgba(255,255,255,.5);box-shadow:0 5px 0 rgba(43,26,29,.4);color:var(--ink);font:400 clamp(17px,min(5.4cqh,2.7cqw),30px) var(--tit)}
+#tocchi .dx span{display:block;transform:skewX(14deg);pointer-events:none}
+#t-calcio{background:rgba(255,90,60,.72)!important;color:#fff!important;text-shadow:0 2px 0 var(--ink)}
+#tocchi .dx #spec{width:calc(var(--h)*1.15);height:calc(var(--h)*.72)}
+#spec{background:linear-gradient(90deg,rgba(255,210,63,.92) var(--p,0%),rgba(255,255,255,.4) var(--p,0%))!important;font-size:clamp(13px,min(3.8cqh,1.9cqw),21px)!important}
+#spec.pronto{box-shadow:0 0 0 4px #fff,0 5px 0 rgba(43,26,29,.4);animation:carico .45s infinite alternate}
+@keyframes carico{to{filter:brightness(1.2)}}
+#tocchi .dx .giu{transform:skewX(-14deg) translateY(4px);box-shadow:0 1px 0 rgba(43,26,29,.4);filter:brightness(.85)}
+.freccia.giu{transform:translateY(3px)}
+.touch #btn-pausa{width:56px;height:56px}
+.pad.touch.gioca #tocchi{display:none}
+
+/* controller */
+.pad button:focus{outline:5px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px var(--ink)}

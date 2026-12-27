@@ -1,0 +1,19 @@
+/* torneo */
+#griglia{--g:clamp(10px,2cqw,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,1fr);column-gap:var(--g);height:min(100%,620px);min-height:min(92cqh,330px);max-height:92cqh}
+.cella{position:relative;display:grid;align-items:center;padding:3px 0}
+.t0{grid-column:1}.t1{grid-column:2}.t2{grid-column:3;grid-row:span 2}.t3{grid-column:4;grid-row:1/-1}
+.t0.n0,.t1.n0{grid-row:1}.t1.n1{grid-row:2}.t1.n2{grid-row:3}.t0.n1,.t1.n3{grid-row:4}.t2.n0{grid-row:1/3}.t2.n1{grid-row:3/5}
+.cella::after,.t2::before,.t3::before{content:"";position:absolute;border:0 solid var(--ink)}
+.t0::after{left:100%;width:var(--g);top:calc(50% - 2px);border-top-width:4px}
+.t1::after,.t2::after{left:100%;width:calc(var(--g)/2 + 2px);border-right-width:4px}
+.t1.n0::after,.t1.n2::after,.t2.n0::after{top:calc(50% - 2px);bottom:0;border-top-width:4px}
+.t1.n1::after,.t1.n3::after,.t2.n1::after{bottom:calc(50% - 2px);top:0;border-bottom-width:4px}
+.t2::before,.t3::before{right:100%;width:calc(var(--g)/2);top:calc(50% - 2px);border-top-width:4px}.t3::after{display:none}
+.match{position:relative;z-index:1;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.ora .match{box-shadow:0 0 0 4px var(--sole)}
+.match>div{display:flex;align-items:center;gap:5px;height:clamp(29px,5.6cqh,46px);padding:0 9px 0 4px}.match>div+div{border-top:2px solid var(--ink)}
+.match canvas{height:92%;flex:none}.match b{flex:1;font-weight:800;font-size:clamp(12px,1.35cqw,16px);line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.match i{font:400 clamp(15px,1.8cqw,21px) var(--tit)}
+.match .io{background:var(--sole)}.match .perde{background:#d9dfe3;color:#56636b}.match .io.perde{background:#e9d48b;color:var(--ink)}.vuoto{text-align:center;opacity:.5}
+#festa{position:absolute;inset:0;pointer-events:none;overflow:hidden}#festa i{position:absolute;top:-20px;width:11px;height:17px;border-radius:2px;animation:cade 3s linear infinite}@keyframes cade{to{transform:translateY(110cqh) rotate(720deg)}}
+@container app (max-width:700px) and (orientation:portrait){#tabella{grid-template-columns:minmax(0,1fr);align-content:start;gap:20px}#griglia{height:400px;--g:12px}.match canvas{height:86%}.match>div{gap:2px;padding:0 6px 0 2px}.match b:not(.vuoto){font-size:0}}
+@container app (max-height:500px){#tabella{grid-template-columns:minmax(0,1fr) 196px;gap:14px;padding-block:8px}.match>div{gap:1px;padding:0 6px 0 0}.match b{font-size:12px}#griglia{--g:10px}}

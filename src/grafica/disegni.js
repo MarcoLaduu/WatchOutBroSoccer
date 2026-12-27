@@ -1,4 +1,4 @@
-// I disegni del gioco: corpi, palloni e campo su canvas, teste dalle immagini in src/facce.
+// I disegni del gioco: corpi, palloni e campo su canvas, teste dalle immagini in facce/.
 const INK = '#2b1a1d';
 
 export function tela(w, h, k, f) {
@@ -24,12 +24,31 @@ const LOOK = {
   ste:       { pelle: '#dcaa86', maglia: '#1d4fa0', calzoni: '#1d4fa0', scarpa: '#ececec' },
 };
 
+// Aura dorata dello speciale: fiamme a punta attorno al personaggio, origine ai piedi. n sceglie il fotogramma.
+export function aura(g, n) {
+  const fiamma = (rx, ry, lung, col, bordo) => {
+    const N = 17, da = 2.5, passo = (2 * Math.PI - .9) / N, giro = (n % 4) / 4 - .5; // aperta in basso, sotto i piedi
+    const orlo = (k, r) => { const a = 2.02 + k * passo; return [Math.cos(a) * rx * r, -72 + Math.sin(a) * ry * r]; };
+    g.beginPath(); g.moveTo(...orlo(0, .8));
+    for (let i = 0; i < N; i++) {
+      const [bx, by] = orlo(i + .5 + giro * .5, 1), su = Math.max(0, (-by - 10) / 150), l = lung * (.45 + su) * (.75 + .25 * Math.sin(i * da + n * 1.7));
+      const tx = bx * (1 + .22 * (1 - su)), ty = by - l, [ax, ay] = orlo(i + .15, 1.02), [cx, cy] = orlo(i + 1, .9), [ex, ey] = orlo(i + .85, 1.02);
+      g.quadraticCurveTo(ax, ay, tx, ty); g.quadraticCurveTo(ex, ey, cx, cy);
+    }
+    g.quadraticCurveTo(0, 14, ...orlo(0, .8)); g.closePath(); g.fillStyle = col; g.fill();
+    if (bordo) { g.lineWidth = 4; g.strokeStyle = bordo; g.stroke(); }
+  };
+  const alone = g.createRadialGradient(0, -78, 40, 0, -78, 130); alone.addColorStop(0, 'rgba(255,214,70,.75)'); alone.addColorStop(1, 'rgba(255,190,30,0)');
+  g.fillStyle = alone; g.fillRect(-135, -215, 270, 300);
+  fiamma(80, 84, 62, '#ffb013', '#d97a00'); fiamma(70, 76, 46, '#ffd93b'); fiamma(60, 66, 30, '#fff6c2');
+}
+
 export function piuma(g, l, k = 1) {
   linea(g, '#0b6b60', 5 * k, g => { g.moveTo(0, 0); g.lineTo(l * .8, 0); });
   forma(g, '#12a08f', ov(l * .82, 0, 22 * k, 15 * k), 3 * k + 1); forma(g, '#ffc93c', ov(l * .85, 0, 14 * k, 10 * k), 0);
   forma(g, '#1763b8', ov(l * .87, 0, 9.5 * k, 7 * k), 0); forma(g, '#0c1c44', ov(l * .9, 0, 5 * k, 4 * k), 0);
 }
-// Facce: src/facce/<id>-ok.webp, <id>-calcio.webp, <id>-stun.webp (rivolte a destra, sfondo trasparente).
+// Facce: facce/<id>-ok.webp, <id>-calcio.webp, <id>-stun.webp (rivolte a destra, sfondo trasparente).
 // Le tre immagini di un personaggio hanno lo stesso ritaglio, così la testa non salta quando cambia espressione.
 const FILE = import.meta.glob('./facce/*.webp', { eager: true, query: '?url', import: 'default' }), FACCE = {};
 export const caricaFacce = () => Promise.all(Object.entries(FILE).map(async ([k, url]) => { const im = new Image(); im.src = url; await im.decode(); FACCE[k.match(/([^/]+)\.webp$/)[1]] = im; }));

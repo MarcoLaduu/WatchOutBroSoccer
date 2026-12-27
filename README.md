@@ -24,7 +24,7 @@ Partita veloce, torneo e sfida online con un link. Dal browser, su PC e telefono
 - La partita dura **60 secondi** e vince chi segna di più.
 - In parità c'è il **golden gol**: 20 secondi in cui segna chi può. Se nessuno segna, perde chi ha la palla nella propria metà campo.
 - Il corpo para: una palla presa di fronte torna sempre in avanti.
-- **Tiro speciale:** la barra sotto il tuo nome si riempie col tempo e toccando la palla. Quando è piena premi Speciale, e parte appena tocchi la palla, anche senza calciare. Se nel frattempo c'è un gol, alla ripresa è ancora attivo. Uno speciale si para calciando al momento giusto.
+- **Tiro speciale:** la barra sotto il tuo nome si riempie col tempo e toccando la palla. Quando è piena premi Speciale: per 3 secondi ti avvolge un'aura dorata, e se tocchi la palla (piede, testa o corpo) parte la mossa. Se l'aura scade, la barra torna a zero. Se nel frattempo c'è un gol, alla ripresa l'aura riparte piena. Uno speciale si para calciando al momento giusto.
 - **Scatto:** premi due volte di fila la stessa freccia. Dura un attimo, poi serve un secondo di pausa.
 - Calcia correndo in avanti per un **tiro teso**, indietreggiando per un **pallonetto**.
 
@@ -49,7 +49,7 @@ Su iPhone Safari non permette lo schermo intero alle pagine web: per togliere le
 
 **Torneo:** 10 iscritti, 4 turni (preliminare, quarti, semifinale, finale), ognuno su un campo diverso, con la finale allo stadio. Il computer diventa più forte a ogni turno. Se vieni eliminato hai un ripescaggio. Il torneo si salva e lo riprendi quando vuoi.
 
-**Sfida un amico:** crei una sfida, mandi il link e l'amico entra dal suo telefono o PC. Funziona anche da reti diverse, per esempio Wi-Fi di casa contro 4G. Il campo lo sceglie chi invita. Dovete avere la stessa versione del gioco: se non entra, ricaricate la pagina tutti e due.
+**Sfida un amico:** crei una sfida, mandi il link e l'amico entra dal suo telefono o PC. Funziona anche da reti diverse, per esempio Wi-Fi di casa contro 4G. Il campo lo sceglie chi invita. Si può entrare anche con il codice di 4 caratteri, da **Sfida un amico → Ho un invito**: serve su iPhone per giocare dall'icona sulla schermata Home, perché i link si aprono sempre in Safari. Dovete avere la stessa versione del gioco: se non entra, ricaricate la pagina tutti e due.
 
 ## I personaggi
 
@@ -96,22 +96,22 @@ npm run deploy    # pubblica: build in docs/, commit e push
 
 | File | Cosa contiene |
 |---|---|
-| `src/partita.js` | Regole, fisica, tiri speciali e computer. Niente grafica. Le manopole del ritmo sono in `REG`. |
-| `src/scena.js` | La scena Phaser che disegna la partita. |
-| `src/disegni.js` | Personaggi e porte. Le facce sono in `src/facce/<id>-{ok,calcio,stun}.webp`. |
-| `src/campi.js` | I quattro campi, solo scenografia. |
-| `src/main.js` | Menu, schermate, tastiera, touch, vibrazione, HUD. |
-| `src/torneo.js` | Regole del torneo. |
-| `src/net.js`, `src/turn.js` | Sfida online e server TURN. |
-| `src/suoni.js` | Effetti sonori sintetizzati e musica. |
-| `src/pad.js` | Controller, in partita e nei menu. |
+| `src/main.js` | Avvio del gioco. |
+| `src/stato.js` | Stato condiviso fra le schermate e salvataggi sul dispositivo. |
+| `src/regole/` | `partita.js`: regole, fisica, tiri speciali e computer, senza grafica; le manopole del ritmo sono in `REG`. `torneo.js`: regole del torneo. |
+| `src/grafica/` | `scena.js`: la scena Phaser. `disegni.js`: personaggi e porte. `campi.js`: i quattro campi. `facce/<id>-{ok,calcio,stun}.webp`: le facce. |
+| `src/schermate/` | Una per file: `menu` (e opzioni), `scelta`, `gioco`, `tabellone`, `lobby` (online), `intero` (schermo intero). `comune`: i pezzi usati da tutte. |
+| `src/comandi/` | `comandi.js`: tastiera e touch. `pad.js`: controller. `vibrazione.js`. |
+| `src/rete/` | `net.js`: sfida online. `turn.js`: server TURN. |
+| `src/audio/` | `suoni.js`: effetti sonori sintetizzati e musica. |
+| `src/stile/` | Un CSS per area del gioco. `index.css` li elenca: l'ordine conta. |
 | `public/musica/` | `menu.mp3` e `partita.mp3`, in loop. Se mancano, si gioca in silenzio. |
 | `test/` | Simulazioni: equilibrio, torneo, online. |
 
 ### Due regole da non rompere
 
 - **L'online si scambia solo i tasti premuti**, quindi `partita.js` deve dare gli stessi numeri su ogni dispositivo: niente `Math.random`, `Math.sin` o `Math.hypot` nelle regole (c'è un generatore casuale con seme). `npm test` lo verifica giocando 24 partite su due copie con rete simulata.
-- **Se cambi le regole** (`REG`, fisica, speciali), rilancia `npm test` per controllare gol medi ed equilibrio fra i personaggi, e alza `VERSIONE` in `src/net.js`, così chi ha la versione vecchia non entra in una sfida sfasata.
+- **Se cambi le regole** (`REG`, fisica, speciali), rilancia `npm test` per controllare gol medi ed equilibrio fra i personaggi, e alza `VERSIONE` in `src/rete/net.js`, così chi ha la versione vecchia non entra in una sfida sfasata.
 
 ---
 

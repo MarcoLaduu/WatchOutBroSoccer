@@ -1,5 +1,5 @@
 // Simulazione senza grafica: finali, equilibrio dei personaggi, trucchi troppo facili.
-import * as P from '../src/partita.js';
+import * as P from '../src/regole/partita.js';
 const R = +process.argv[2] || 8, st = {}; let tot = 0, n = 0, gold = 0;
 P.AMICI.forEach(a => st[a.id] = { v: 0, n: 0, sp: 0, g: 0, par: 0 });
 function gioca(a, b, seme, c0, c1, ev) {

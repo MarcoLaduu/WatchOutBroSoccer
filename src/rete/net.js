@@ -6,7 +6,7 @@
 
 const PREFIX = 'wobs-';                          // per non scontrarsi con altri siti che usano PeerJS
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // niente 0/O e 1/I, che si confondono
-export const VERSIONE = 7;                       // cambiarla quando cambiano regole o messaggi
+export const VERSIONE = 8;                       // cambiarla quando cambiano regole o messaggi
 export const DELAY = 4;                          // ritardo di partenza dei tasti in fotogrammi (~67 ms); poi si adatta al ping
 
 import { TURN } from './turn.js';
@@ -45,7 +45,8 @@ async function loadPeer() {
 }
 
 export const randomCode = () => Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
-export const cleanCode = s => (s || '').toUpperCase().replace(/^.*#/, '').replace(/^BRO-?/, '').replace(/[^A-Z0-9]/g, '').slice(0, 4);
+// accetta il codice da solo, BRO-codice, il link o l'intero messaggio d'invito
+export const cleanCode = s => (s || '').replace(/^[^]*BRO-([A-Z0-9]{4})[^]*$/i, '$1').toUpperCase().replace(/^.*#/, '').replace(/^BRO-?/, '').replace(/[^A-Z0-9]/g, '').slice(0, 4);
 export function shareLink(code) {
   const u = new URL(location.href); u.hash = `BRO-${code}`; return u.toString();
 }
@@ -110,7 +111,7 @@ export class NetSession {
     peer.on('open', () => {
       const conn = peer.connect(PREFIX + code, { label: 'ctl', reliable: true, serialization: 'json' });
       this.attach(conn);
-      setTimeout(() => { if (this.status === 'connecting') this.fail(hasTurn() ? 'L\'amico non risponde' : 'Collegamento non riuscito: per giocare da reti diverse serve il server TURN (vedi src/turn.js)'); }, 15000);
+      setTimeout(() => { if (this.status === 'connecting') this.fail(hasTurn() ? 'L\'amico non risponde' : 'Collegamento non riuscito: per giocare da reti diverse serve il server TURN (vedi src/rete/turn.js)'); }, 15000);
     });
   }
 

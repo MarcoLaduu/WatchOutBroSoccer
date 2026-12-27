@@ -1,6 +1,6 @@
 // Due dispositivi simulati, con ritardo, sbalzi e pacchetti persi: le partite devono restare identiche.
-import { nuovaPartita, passo, computer, impronta, AMICI } from '../src/partita.js';
-import { NetSession, impacca, spacca } from '../src/net.js';
+import { nuovaPartita, passo, computer, impronta, AMICI } from '../src/regole/partita.js';
+import { NetSession, impacca, spacca } from '../src/rete/net.js';
 const N = 24; let passi = 0, speciali = 0, attese = 0;
 for (let g = 0; g < N; g++) {
   const a = AMICI[g % 10].id, b = AMICI[(g * 3 + 1) % 10].id, posta = []; let ora = 0;

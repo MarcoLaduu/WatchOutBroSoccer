@@ -1,0 +1,8 @@
+/* sfida online */
+#lobby{grid-template-columns:minmax(260px,1fr) minmax(0,1.35fr)}#lobby h2{margin:0 0 10px;font-size:clamp(20px,2.6cqw,30px)}#lobby .scheda h2{margin:4px 0 2px}
+#l-rosa{grid-template-columns:repeat(5,minmax(0,1fr));color:var(--ink)}#l-rosa button:disabled{opacity:.55}#l-rosa em{display:none}#l-rosa button span{font-size:clamp(11px,1.1cqw,14px)}
+#l-link,#l-codice{display:grid;grid-template-columns:1fr auto;gap:8px 10px;margin-bottom:16px;color:var(--ink)}#l-codice{grid-template-columns:minmax(0,1fr) auto}#l-incolla{grid-column:1/-1}#l-codice .primario{font-size:19px;padding:4px 14px}#l-cod{text-transform:uppercase}#l-cod::placeholder{text-transform:none}#l-url{grid-column:1/-1}
+#l-url,#l-cod{font:700 16px Nunito,sans-serif;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:4px 10px;width:100%;color:var(--ink);background:#fff}#l-copia{font-size:19px;padding:4px 14px}
+.attesa strong{display:none}.attesa canvas:last-child{display:none}
+@container app (max-width:700px) and (orientation:portrait){#lobby{grid-template-columns:minmax(0,1fr);align-content:start;gap:22px}}
+@container app (max-height:500px){#lobby{grid-template-columns:270px minmax(0,1fr);gap:16px;padding-block:8px}#lobby h2{font-size:19px;margin-bottom:5px}#l-rosa{gap:8px}#l-rosa canvas{width:min(70%,14cqh)}#l-rosa button{min-height:0;padding:2px 2px 5px}#l-link,#l-codice{margin-bottom:9px;gap:5px 8px}#l-url,#l-cod{min-height:36px;padding:2px 8px}#l-copia{font-size:16px;min-height:38px}#l-invia{min-height:38px}#lobby .volti canvas{max-height:20cqh}#lobby .volti.attesa{display:none}#l-btn button:nth-last-child(2):not(.primario),#l-btn button:not(.primario)+button:last-child{grid-column:auto}}

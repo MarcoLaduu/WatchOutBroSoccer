@@ -1,0 +1,14 @@
+/* presentazione VS prima della partita */
+#vs{position:absolute;inset:0;z-index:6;overflow:hidden;cursor:pointer;background:var(--sole);animation:scuoti .32s linear .34s,via .22s ease-in var(--fuori,1.6s) forwards}
+#vs>div{position:absolute;top:0;bottom:0;display:grid;align-content:center;justify-items:center;background:var(--c);color:#fff;text-align:center;animation:entra .36s cubic-bezier(.2,.9,.3,1.08) both}
+#vs .v0{left:0;right:45%;clip-path:polygon(0 0,100% 0,calc(100% - 11cqw) 100%,0 100%);padding-right:8cqw}
+#vs .v1{left:45%;right:0;clip-path:polygon(11cqw 0,100% 0,100% 100%,0 100%);padding-left:8cqw;animation-name:entra1}
+#vs canvas{width:21cqw;margin-bottom:-1cqw}#vs .v1 canvas{transform:scaleX(-1)}
+#vs b{font:400 4.6cqw var(--tit)}#vs span{font:400 2.4cqw var(--tit);color:var(--sole)}
+#vs b,#vs span,#vs strong,#vs p{-webkit-text-stroke:.9cqw var(--ink);paint-order:stroke fill}
+#vs strong{position:absolute;left:50%;top:40%;translate:-50% -50%;font:400 15cqw var(--tit);color:var(--sole);-webkit-text-stroke:1.7cqw var(--ink);rotate:-6deg;animation:botta .3s cubic-bezier(.3,1.8,.5,1) .3s both}
+#vs p{position:absolute;left:0;right:0;bottom:17%;margin:0;text-align:center;font:400 3.2cqw var(--tit);color:#fff;animation:pop .3s cubic-bezier(.3,1.8,.5,1) .55s both}
+@keyframes botta{from{scale:3.2;opacity:0}}
+@keyframes scuoti{20%{translate:1.2cqw -.6cqw}40%{translate:-1cqw .8cqw}60%{translate:.7cqw .4cqw}80%{translate:-.4cqw -.3cqw}}
+@keyframes via{to{opacity:0}}
+body:not(.gioca) #vs{display:none}

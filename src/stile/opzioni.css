@@ -1,0 +1,10 @@
+/* opzioni, guida per iPhone e aiuto sui comandi */
+#opzioni,#guida{position:absolute;inset:0;bottom:max(0px,calc(100% - 100cqh));margin:auto;width:min(94cqw,640px);height:fit-content;max-height:94%;overflow:auto;background:#fff;border:4px solid var(--ink);border-radius:22px;padding:14px 20px 18px;text-align:center;z-index:5}
+#opzioni h2,#guida h2{margin:0 0 10px;font-size:clamp(24px,4.5cqw,38px)}
+#guida{z-index:6}#guida p{margin:0 0 8px;line-height:1.3}#guida ol{text-align:left;line-height:1.35;margin:0 0 12px;padding-left:24px}#guida li{margin-bottom:6px}
+.btn-opz{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+#aiuto{text-align:left;font-size:15px;line-height:1.35;margin:12px 0 14px}#aiuto p{margin:0 0 8px}
+.touch #aiuto .tasti,.touch #aiuto .no-touch{display:none}
+kbd{font:800 14px Nunito,sans-serif;background:#fff;color:var(--ink);border-radius:7px;padding:2px 7px;border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink)}
+.solo-touch{display:none}.touch #aiuto .solo-touch{display:block}

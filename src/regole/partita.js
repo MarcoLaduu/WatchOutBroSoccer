@@ -14,6 +14,7 @@ export const REG = {
   dietro: .4,      // freno alla palla che scavalca chi difende
   carambola: 120,   // speciale preso in faccia: velocità con cui la palla prosegue
   carica: 22,       // secondi per riempire la barra senza toccare palla
+  aura: 3,          // secondi di aura dorata: toccando la palla parte lo speciale, se scade la barra torna a zero
   golden: 20,       // secondi di golden gol, poi perde chi ha la palla nella propria metà
 };
 
@@ -51,19 +52,17 @@ export function nuovaPartita(a, b, durata = 60, seme = 1) {
   return S;
 }
 
-const ARMA = 4; // secondi in cui lo speciale attivato aspetta il tocco
-
-// Chi aveva lo speciale attivato e non ancora lanciato lo ritrova attivo dopo il gol.
+// Chi aveva l'aura accesa la ritrova piena alla ripresa dopo il gol.
 function rimetti(S, verso) {
   const { W, T } = CAMPO;
-  S.p.forEach((p, i) => Object.assign(p, { x: W * (i ? 1 - REG.via : REG.via), y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: p.arma > 0 ? ARMA : 0, tocco: 0, scatto: 0, sriposo: 0, sdir: 0, terra: true }));
+  S.p.forEach((p, i) => Object.assign(p, { x: W * (i ? 1 - REG.via : REG.via), y: T, vx: 0, vy: 0, kb: 0, k: 0, kcd: 0, colpito: false, spinto: false, stun: 0, sonno: 0, arma: p.arma > 0 ? REG.aura : 0, en: p.arma > 0 ? 1 : p.en, tocco: 0, scatto: 0, sriposo: 0, sdir: 0, terra: true }));
   S.b = { x: W / 2, y: 190, vx: verso * 90, vy: 0, r: RB, rot: 0, sp: null, inv: false, ultimo: -1 };
   S.proj = []; S.piume = null; S.fermo = 0;
 }
 
 export const bloccato = p => p.stun > 0 || p.sonno > 0;
 const piede = p => ({ x: p.x + p.d * 36, y: p.y - 26 });
-const ricarica = (p, q) => { p.en = Math.min(1, p.en + q); };
+const ricarica = (p, q) => { if (!p.arma) p.en = Math.min(1, p.en + q); };
 
 // Avanza di un passo. inp[i] = { l, r, j, k, s, d }  (d: scatto, -1 sinistra, 1 destra)
 export function passo(S, inp) {
@@ -138,7 +137,10 @@ function chiudi(S) {
 function muovi(S, p, c, attivo) {
   const { T } = CAMPO, A = amico(p.id);
   for (const k of ['stun', 'sonno', 'k', 'kcd', 'tocco', 'scatto', 'sriposo']) p[k] = Math.max(0, p[k] - STEP);
-  if (attivo) { ricarica(p, STEP / REG.carica); p.arma = Math.max(0, p.arma - STEP); }
+  if (attivo && p.arma > 0) { // aura accesa: la barra si svuota con lei
+    p.arma = Math.max(0, p.arma - STEP); p.en = p.arma / REG.aura;
+    if (!p.arma) S.ev.push({ e: 'svanita', i: p.i, x: p.x, y: p.y });
+  } else if (attivo) ricarica(p, STEP / REG.carica);
   const ok = !bloccato(p);
   const vai = ok ? (c.r ? 1 : 0) - (c.l ? 1 : 0) : 0;
   p.vx += (vai * 345 * A.vel - p.vx) * (p.terra ? .25 : .14);
@@ -147,7 +149,7 @@ function muovi(S, p, c, attivo) {
   if (p.scatto > 0) { if (ok) p.vx = p.sdir * 1020 * A.vel; else p.scatto = 0; }
   p.dir = vai;
   if (ok && c.j && p.terra) { p.vy = -800 * A.salto; p.terra = false; S.ev.push({ e: 'salto', x: p.x, y: p.y }); }
-  if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = ARMA; p.k = 0; p.kcd = 0; c = { ...c, k: true }; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
+  if (ok && c.s && p.en >= 1 && !p.arma && attivo && !S.b.sp) { p.arma = REG.aura; S.ev.push({ e: 'arma', i: p.i, x: p.x, y: p.y }); }
   if (ok && c.k && p.kcd <= 0) { p.k = .24; p.kcd = .34; p.colpito = p.spinto = false; S.ev.push({ e: 'calcio', i: p.i, x: p.x }); }
   p.vy += 2150 * STEP;
   p.kb *= .9;
@@ -160,7 +162,7 @@ function muovi(S, p, c, attivo) {
   }
 }
 
-// Speciale attivato: parte al primo contatto con la palla, di piede, di testa o di corpo.
+// Aura accesa: lo speciale parte al primo contatto con la palla, di piede, di testa o di corpo.
 function innesca(S, p) {
   p.arma = 0; p.en = 0; p.tocco = .25; S.b.ultimo = p.i;
   S.fase = 'cut'; S.ft = .95; S.cut = p.i;
