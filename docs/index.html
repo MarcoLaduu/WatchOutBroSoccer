@@ -15,8 +15,8 @@
 <meta name="theme-color" content="#0d2054">
 <meta property="og:title" content="WatchOut Bro Soccer">
 <meta property="og:image" content="https://marcoladuu.github.io/WatchOutBroSoccer/icona-512.png">
-  <script type="module" crossorigin src="./assets/index-BlcRL_Mp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-L71M6VxA.css">
+  <script type="module" crossorigin src="./assets/index-CsEHqzLG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BR21_QlZ.css">
 </head>
 <body class="menu carica">
 <main>
@@ -38,8 +38,8 @@
     <div id="opzioni" role="dialog" aria-labelledby="o-titolo" hidden><h2 id="o-titolo">Opzioni</h2>
       <div class="btn-opz"><button id="muto" type="button" class="secondario"></button><button id="musica" type="button" class="secondario"></button><button id="vibra" type="button" class="secondario" hidden></button><button id="intero" type="button" class="secondario">Schermo intero</button></div>
       <div id="aiuto">
-        <p class="solo-touch">Premi Speciale quando la barra è piena, poi tocca la palla per lanciarlo.</p>
-        <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> tiro speciale, a barra piena: parte appena tocchi la palla</p>
+        <p class="solo-touch">Premi Speciale quando la barra è piena: hai 3 secondi di aura dorata per toccare la palla e lanciarlo. Se scade, la barra si svuota.</p>
+        <p class="tasti"><kbd>←</kbd> <kbd>→</kbd> corri · <kbd>←</kbd><kbd>←</kbd> scatto · <kbd>↑</kbd> salta · <kbd>Spazio</kbd> calcia · <kbd>↓</kbd> aura dorata, a barra piena: tocca la palla entro 3 secondi e parte il tiro speciale, sennò la barra si svuota</p>
         <p>Due colpi veloci sulla stessa freccia fanno uno scatto. Calcia correndo in avanti per un tiro teso, indietreggiando per un pallonetto. Uno speciale si para calciando al momento giusto. In parità c'è il golden gol: se dopo 20 secondi nessuno segna, perde chi ha la palla nella propria metà.</p>
         <p class="no-touch">Con il controller: levetta o croce per correre, A salta, X calcia, Y tiro speciale, dorsali per lo scatto.</p>
       </div>
@@ -56,6 +56,7 @@
   <section id="lobby" aria-label="Sfida un amico">
     <div class="scheda"><div id="l-volti" class="volti due"><canvas width="320" height="320"></canvas><strong>VS</strong><canvas width="320" height="320"></canvas></div><h2 id="l-titolo"></h2><p id="l-testo" role="status"></p>
       <div id="l-link"><input id="l-url" readonly aria-label="Link della sfida"><button id="l-copia" type="button" class="primario">Copia link</button><button id="l-invia" type="button" class="secondario">Invia</button></div>
+      <form id="l-codice" hidden><input id="l-cod" aria-label="Codice o link della sfida" placeholder="Codice" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="submit" class="primario">Entra</button><button id="l-incolla" type="button" class="secondario">Incolla invito</button></form>
       <div id="l-btn" class="btn"></div></div>
     <div><h2>Il tuo giocatore</h2><div id="l-rosa" class="rosa"></div></div>
   </section>
